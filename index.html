@@ -7,6 +7,66 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
+
+
+<!-- Overlay -->
+<div id="overlay" class="overlay"></div>
+
+<!-- Login Popup -->
+<div id="loginModal" class="login-modal">
+
+    <div class="popup">
+
+        <!-- Left -->
+        <div class="left">
+
+            <img src="i/img.png" class="logo">
+
+            <h1>Everyday Low Prices<br>in minutes</h1>
+
+            <div class="phone-box">
+
+                <select>
+                    <option>IN</option>
+                </select>
+
+                <span>+91</span>
+
+                <input type="text" placeholder="Enter Phone Number">
+
+            </div>
+
+            <button class="continue">Continue</button>
+
+            <p class="terms">
+                By continuing, you agree to our
+                <br>
+                <span>Terms of Service</span> &
+                <span>Privacy Policy</span>
+            </p>
+
+        </div>
+
+        <!-- Right -->
+        <div class="right">
+
+            <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
+
+            <img src="i/2.png" class="mobile">
+
+            <h2>Order faster & easier<br>every time</h2>
+
+            <p>with the Zepto App</p>
+
+            <img src="i/1.png" class="store">
+
+        </div>
+
+    </div>
+
+</div>
+
+
 <body>
     <div class="header">
         <img src="i/image.png" alt="ZEPTO Logo" class="logo">
@@ -49,16 +109,45 @@
             <input type="text" placeholder="Search for products" class="search-input">
             <button class="search-button">Search</button>
         </div>
-        <div class="login-cart">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-circle" viewBox="0 0 16 16">
-               <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
-               <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
-            </svg>
-            <div>Login</div>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart3" viewBox="0 0 16 16">
-                 <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l.84 4.479 9.144-.459L13.89 4zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
-                </svg>
-            <div>Cart</div>
+             <div class="login-cart">
+
+    <!-- Login -->
+    <div class="login" onclick="openLogin()">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+            width="26"
+            height="26"
+            fill="currentColor"
+            class="bi bi-person-circle"
+            viewBox="0 0 16 16">
+
+            <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+            <path fill-rule="evenodd"
+            d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
+        </svg>
+
+        <span>Login</span>
+
+    </div>
+
+    <!-- Cart -->
+    <div class="cart">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+            width="26"
+            height="26"
+            fill="currentColor"
+            class="bi bi-cart3"
+            viewBox="0 0 16 16">
+
+            <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5"/>
+        </svg>
+
+        <span>Cart</span>
+
+    </div>
+
+</div>
         </div>
     </div>
     
@@ -852,6 +941,352 @@
             <p class="desc">Pure chemical-free jaggery.</p>
             <p>500 g</p>
             <span>₹95</span>
+            <button>Add</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Chips & Crisps Section -->
+<div class="container">
+
+    <div class="laundry-header">
+        <h1>Chips & Crisps</h1>
+        <h4>See All</h4>
+    </div>
+
+    <div class="products">
+
+        <div class="card">
+            <img src="i/lays.jpeg" alt="Lay's Classic">
+            <h3>Lay's Classic</h3>
+            <p class="desc">Classic salted potato chips.</p>
+            <p>52 g</p>
+            <span>₹20</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/lays-magic.jpeg" alt="Lay's Magic Masala">
+            <h3>Lay's Magic Masala</h3>
+            <p class="desc">Spicy Indian masala flavored chips.</p>
+            <p>52 g</p>
+            <span>₹20</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/kurkure.jpeg" alt="Kurkure Masala Munch">
+            <h3>Kurkure Masala Munch</h3>
+            <p class="desc">Crunchy masala corn puffs.</p>
+            <p>90 g</p>
+            <span>₹25</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/madangles.jpeg" alt="Bingo Mad Angles">
+            <h3>Bingo Mad Angles</h3>
+            <p class="desc">Achaari Masti triangle chips.</p>
+            <p>72 g</p>
+            <span>₹25</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/pringles.jpeg" alt="Pringles Original">
+            <h3>Pringles Original</h3>
+            <p class="desc">Original potato crisps.</p>
+            <p>107 g</p>
+            <span>₹125</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/unclechips.jpeg" alt="Uncle Chipps">
+            <h3>Uncle Chipps</h3>
+            <p class="desc">Spicy potato chips.</p>
+            <p>55 g</p>
+            <span>₹20</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/doritos.jpeg" alt="Doritos Nacho Cheese">
+            <h3>Doritos Nacho Cheese</h3>
+            <p class="desc">Crunchy nacho cheese tortilla chips.</p>
+            <p>82 g</p>
+            <span>₹50</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/parle.jpeg" alt="Balaji Wafers">
+            <h3>Balaji Wafers</h3>
+            <p class="desc">Classic salted potato wafers.</p>
+            <p>90 g</p>
+            <span>₹35</span>
+            <button>Add</button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Instant Foods Section -->
+<div class="container">
+
+    <div class="laundry-header">
+        <h1>Instant Foods</h1>
+        <h4>See All</h4>
+    </div>
+
+    <div class="products">
+
+        <div class="card">
+            <img src="i/maggie.jpeg" alt="Maggi">
+            <h3>Maggi 2-Minute Noodles</h3>
+            <p class="desc">Classic masala instant noodles.</p>
+            <p>280 g</p>
+            <span>₹68</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/yippee.jpeg" alt="Yippee Noodles">
+            <h3>Yippee Magic Masala</h3>
+            <p class="desc">Long, non-sticky instant noodles.</p>
+            <p>280 g</p>
+            <span>₹72</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/topramen.jpeg" alt="Top Ramen">
+            <h3>Top Ramen Curry</h3>
+            <p class="desc">Delicious curry-flavored noodles.</p>
+            <p>280 g</p>
+            <span>₹65</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/knorrsoup.jpeg" alt="Knorr Soup">
+            <h3>Knorr Tomato Soup</h3>
+            <p class="desc">Instant creamy tomato soup mix.</p>
+            <p>51 g</p>
+            <span>₹45</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/upma.jpeg" alt="MTR Upma">
+            <h3>MTR Upma Mix</h3>
+            <p class="desc">Ready-to-cook instant upma.</p>
+            <p>200 g</p>
+            <span>₹75</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/poha.jpeg" alt="MTR Poha">
+            <h3>MTR Poha Mix</h3>
+            <p class="desc">Instant ready-to-cook poha.</p>
+            <p>180 g</p>
+            <span>₹70</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/oats.jpeg" alt="Quaker Oats">
+            <h3>Quaker Oats</h3>
+            <p class="desc">Healthy instant oats.</p>
+            <p>500 g</p>
+            <span>₹185</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/corn.jpeg" alt="Kellogg's Corn Flakes">
+            <h3>Kellogg's Corn Flakes</h3>
+            <p class="desc">Crunchy breakfast cereal.</p>
+            <p>475 g</p>
+            <span>₹210</span>
+            <button>Add</button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Biscuits Section -->
+<div class="container">
+
+    <div class="laundry-header">
+        <h1>Biscuits</h1>
+        <h4>See All</h4>
+    </div>
+
+    <div class="products">
+
+        <div class="card">
+            <img src="i/parleg.jpeg" alt="Parle-G">
+            <h3>Parle-G</h3>
+            <p class="desc">Classic glucose biscuits.</p>
+            <p>800 g</p>
+            <span>₹65</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/goodday.jpeg" alt="Good Day">
+            <h3>Britannia Good Day</h3>
+            <p class="desc">Butter cookies with rich flavor.</p>
+            <p>200 g</p>
+            <span>₹40</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/mariegold.jpeg" alt="Marie Gold">
+            <h3>Britannia Marie Gold</h3>
+            <p class="desc">Light and crispy tea biscuits.</p>
+            <p>250 g</p>
+            <span>₹45</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/oreo.jpeg" alt="Oreo">
+            <h3>Oreo Vanilla</h3>
+            <p class="desc">Chocolate sandwich biscuits.</p>
+            <p>120 g</p>
+            <span>₹35</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/bourbon.jpeg" alt="Bourbon">
+            <h3>Britannia Bourbon</h3>
+            <p class="desc">Chocolate cream-filled biscuits.</p>
+            <p>150 g</p>
+            <span>₹45</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/hidenseek.jpeg" alt="Hide & Seek">
+            <h3>Hide & Seek</h3>
+            <p class="desc">Chocolate chip cookies.</p>
+            <p>120 g</p>
+            <span>₹40</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/unibic.jpeg" alt="Unibic Cookies">
+            <h3>Unibic Choco Chip</h3>
+            <p class="desc">Crunchy choco chip cookies.</p>
+            <p>75 g</p>
+            <span>₹35</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/tiger.jpeg" alt="Tiger Biscuits">
+            <h3>Britannia Tiger</h3>
+            <p class="desc">Crunchy glucose biscuits.</p>
+            <p>150 g</p>
+            <span>₹30</span>
+            <button>Add</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Tea & Coffee Section -->
+<div class="container">
+
+    <div class="laundry-header">
+        <h1>Tea & Coffee</h1>
+        <h4>See All</h4>
+    </div>
+
+    <div class="products">
+
+        <div class="card">
+            <img src="i/tatateagold.jpeg" alt="Tata Tea">
+            <h3>Tata Tea Gold</h3>
+            <p class="desc">Premium blend of rich tea leaves.</p>
+            <p>500 g</p>
+            <span>₹310</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/redlabel.jpeg" alt="Red Label">
+            <h3>Brooke Bond Red Label</h3>
+            <p class="desc">Strong and refreshing tea.</p>
+            <p>500 g</p>
+            <span>₹295</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/tajmahal.jpeg" alt="Taj Mahal Tea">
+            <h3>Taj Mahal Tea</h3>
+            <p class="desc">Premium quality black tea.</p>
+            <p>500 g</p>
+            <span>₹340</span>
+            <button>Add</button>
+        </div>
+        
+        <div class="card">
+            <img src="i/greentea.jpeg" alt="Tetley Green Tea">
+            <h3>Tetley Green Tea</h3>
+            <p class="desc">Healthy green tea bags.</p>
+            <p>100 g</p>
+            <span>₹185</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/nescafe.jpeg" alt="Nescafe">
+            <h3>Nescafé Classic</h3>
+            <p class="desc">Instant coffee with rich aroma.</p>
+            <p>100 g</p>
+            <span>₹345</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/bru.jpeg" alt="Bru Coffee">
+            <h3>Bru Instant Coffee</h3>
+            <p class="desc">Rich and aromatic coffee blend.</p>
+            <p>100 g</p>
+            <span>₹315</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/sunbean.jpeg" alt="Sunbean Coffee">
+            <h3>Sunbean Instant Coffee</h3>
+            <p class="desc">Smooth instant coffee powder.</p>
+            <p>100 g</p>
+            <span>₹280</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/xtra.jpeg" alt="Continental Coffee">
+            <h3>Continental Coffee</h3>
+            <p class="desc">Premium instant coffee.</p>
+            <p>100 g</p>
+            <span>₹330</span>
             <button>Add</button>
         </div>
 
