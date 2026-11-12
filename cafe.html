@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEPTO Cafe - Fresh Coffee, Juices, Snacks & Bakery</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        if (localStorage.getItem("zepto_theme") === "dark") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay"></div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="login-modal">
+    <div class="popup">
+        <div class="left">
+            <img src="i/image.png" class="logo" alt="Zepto">
+            <h1>Everyday Low Prices<br>in 10 minutes</h1>
+            <p class="subtitle">Quick commerce at lightning speed</p>
+
+            <div id="loginStep1" class="login-step">
+                <div class="phone-box">
+                    <select><option>🇮🇳 IN</option></select>
+                    <span>+91</span>
+                    <input type="tel" id="loginPhoneInput" placeholder="Enter Phone Number" maxlength="10">
+                </div>
+                <div class="name-input-box">
+                    <input type="text" id="loginNameInput" placeholder="Your Name (Optional)">
+                </div>
+                <button class="continue" type="button" onclick="handleContinuePhone()">
+                    <span>Continue</span> <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="loginStep2" class="login-step" style="display: none;">
+                <p class="otp-hint-text">Enter OTP sent to <strong id="displayOtpPhone">+91</strong></p>
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-box" id="otp1">
+                    <input type="text" maxlength="1" class="otp-box" id="otp2">
+                    <input type="text" maxlength="1" class="otp-box" id="otp3">
+                    <input type="text" maxlength="1" class="otp-box" id="otp4">
+                </div>
+                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Demo hint: sample code 1234 prefilled)</p>
+                <p class="resend-text" onclick="startOtpTimer()">Resend OTP in <span id="otpCountdown">30s</span></p>
+                <button class="continue" type="button" onclick="verifyAndLogin()">
+                    <i class="bi bi-shield-check"></i> <span>Verify & Login</span>
+                </button>
+            </div>
+
+            <p class="terms">
+                By continuing, you agree to our<br>
+                <span>Terms of Service</span> & <span>Privacy Policy</span>
+            </p>
+        </div>
+
+        <div class="right">
+            <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
+            <img src="i/2.png" class="mobile" alt="Zepto App">
+            <h2>Order faster & easier<br>every time</h2>
+            <p>Scan to download the Zepto App</p>
+            <div class="store-badges">
+                <img src="i/1.png" class="store" alt="App Store & Play Store">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Location Modal -->
+<div id="locationModal" class="location-modal">
+    <div class="location-modal-header">
+        <h2><i class="bi bi-geo-alt-fill"></i> Enter Delivery Address</h2>
+        <i class="bi bi-x-lg close-loc" onclick="closeLocationModal()"></i>
+    </div>
+
+    <button type="button" id="gpsDetectBtn" class="gps-detect-btn" onclick="detectLocationGPS()">
+        <i class="bi bi-crosshair"></i> Use Current Location (GPS)
+    </button>
+
+    <div class="divider-with-text"><span>Or Enter Address Details</span></div>
+
+    <form class="address-form" onsubmit="saveAddressForm(event)">
+        <div class="form-group">
+            <label for="locAreaSelect">Area / Locality *</label>
+            <select id="locAreaSelect" class="form-select" required>
+                <option value="Indiranagar">Indiranagar, Bengaluru</option>
+                <option value="Koramangala">Koramangala, Bengaluru</option>
+                <option value="HSR Layout">HSR Layout, Bengaluru</option>
+                <option value="Whitefield">Whitefield, Bengaluru</option>
+                <option value="Electronic City">Electronic City, Bengaluru</option>
+                <option value="Bellandur">Bellandur, Bengaluru</option>
+                <option value="Marathahalli">Marathahalli, Bengaluru</option>
+                <option value="BTM Layout">BTM Layout, Bengaluru</option>
+                <option value="Jayanagar">Jayanagar, Bengaluru</option>
+                <option value="JP Nagar">JP Nagar, Bengaluru</option>
+                <option value="Malleshwaram">Malleshwaram, Bengaluru</option>
+                <option value="Rajajinagar">Rajajinagar, Bengaluru</option>
+                <option value="Hebbal">Hebbal, Bengaluru</option>
+                <option value="MG Road">MG Road, Bengaluru</option>
+                <option value="Yelahanka">Yelahanka, Bengaluru</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="locFlatInput">Flat / House / Building Name *</label>
+            <input type="text" id="locFlatInput" class="form-input" placeholder="e.g. Flat 402, Sunshine Heights" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="locStreetInput">Street / Landmark</label>
+                <input type="text" id="locStreetInput" class="form-input" placeholder="e.g. 100 Feet Road">
+            </div>
+            <div class="form-group">
+                <label for="locPincodeInput">Pincode</label>
+                <input type="text" id="locPincodeInput" class="form-input" placeholder="e.g. 560038" maxlength="6">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Save Address As</label>
+            <div class="address-tag-group">
+                <button type="button" class="tag-btn active" data-tag="Home" onclick="selectAddressTag('Home')">🏠 Home</button>
+                <button type="button" class="tag-btn" data-tag="Work" onclick="selectAddressTag('Work')">💼 Work</button>
+                <button type="button" class="tag-btn" data-tag="Other" onclick="selectAddressTag('Other')">📍 Other</button>
+            </div>
+        </div>
+
+        <button type="submit" class="save-address-btn">Save Address & Deliver Here</button>
+    </form>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cartDrawer" class="cart-drawer">
+    <div class="cart-drawer-header">
+        <h3><i class="bi bi-bag-check-fill" style="color:var(--brand-purple);"></i> My Cart <span id="drawerCartCount">(0 items)</span></h3>
+        <button class="close-cart-btn" onclick="closeCart()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cartDrawerBody" class="cart-items-body"></div>
+    <div id="cartDrawerFooter" class="cart-drawer-footer" style="display: none;">
+        <div class="cart-bill-row">
+            <span>Item Subtotal</span>
+            <span id="cartBillSubtotal">₹0</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Delivery Fee (10 mins)</span>
+            <span id="cartBillDelivery" style="color:var(--accent-green);font-weight:700;">FREE</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Handling Fee</span>
+            <span>₹5</span>
+        </div>
+        <div class="cart-bill-row total">
+            <span>To Pay</span>
+            <span id="cartBillTotal" style="color:var(--accent-pink);">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkoutCart()">Proceed to Checkout <i class="bi bi-arrow-right"></i></button>
+    </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <a href="index.html">
+            <img src="i/image.png" alt="ZEPTO Logo" class="logo">
+        </a>
+        <div class="delivery-box" onclick="openLocationModal()" title="Click to change delivery address">
+            <div class="flash-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="delivery-text">
+                <div class="time"><span>10 MINS</span> Delivery</div>
+                <div class="loc-address" id="currentLocationDisplay">
+                    <strong>🏠 Home</strong> - Indiranagar, Bengaluru
+                </div>
+            </div>
+            <i class="bi bi-chevron-down chevron"></i>
+        </div>
+    </div>
+
+    <div class="searchbox">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search coffees, juices, snacks..." class="search-input">
+        <button class="search-button">Search</button>
+    </div>
+
+    <div class="header-right">
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <div id="userWidget" class="user-widget">
+            <button class="login-btn" onclick="openLogin()">
+                <i class="bi bi-person-circle"></i>
+                <span>Login</span>
+            </button>
+        </div>
+
+        <button class="cart-btn" onclick="openCart()">
+            <i class="bi bi-cart3"></i>
+            <span>Cart</span>
+            <span id="cartCountBadge" class="cart-count-badge">0</span>
+        </button>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="index.html"><i class="bi bi-bag-heart"></i> All</a></li>
+        <li><a href="cafe.html" class="active"><i class="bi bi-cup-hot"></i> Cafe</a></li>
+        <li><a href="home.html"><i class="bi bi-house-door"></i> Home</a></li>
+        <li><a href="toys.html"><i class="bi bi-controller"></i> Toys</a></li>
+        <li><a href="fresh.html"><i class="bi bi-apple"></i> Fresh</a></li>
+        <li><a href="electronics.html"><i class="bi bi-headphones"></i> Electronics</a></li>
+        <li><a href="mobiles.html"><i class="bi bi-phone"></i> Mobiles</a></li>
+        <li><a href="beauty.html"><i class="bi bi-stars"></i> Beauty</a></li>
+        <li><a href="fashion.html"><i class="bi bi-shirt"></i> Fashion</a></li>
+    </ul>
+</nav>
+
+<!-- Category Hero Banner -->
+<div class="category-hero" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(239, 68, 68, 0.15));">
+    <div class="category-hero-text">
+        <h1><i class="bi bi-cup-hot-fill" style="color:#d97706;"></i> Zepto Cafe & Quick Bites</h1>
+        <p>Steaming hot coffees, fresh fruit juices, gourmet snacks & delicious bakery treats delivered in 10 minutes</p>
+    </div>
+    <div class="category-badges">
+        <span class="category-pill"><i class="bi bi-fire" style="color:#ef4444;"></i> Freshly Brewed</span>
+        <span class="category-pill"><i class="bi bi-lightning-charge" style="color:#eab308;"></i> 10-Min Rush</span>
+    </div>
+</div>
+
+<!-- SECTION 1: Hot Brews & Coffees -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Hot Brews & Coffees</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="i/nescafe.jpeg" alt="Nescafé Classic">
+            <h3>Nescafé Classic</h3>
+            <p class="desc">Instant coffee with rich aroma.</p>
+            <p>100 g</p>
+            <span>₹345</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/bru.jpeg" alt="Bru Coffee">
+            <h3>Bru Instant Coffee</h3>
+            <p class="desc">Rich and aromatic coffee blend.</p>
+            <p>100 g</p>
+            <span>₹315</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/xtra.jpeg" alt="Continental Coffee">
+            <h3>Continental Coffee</h3>
+            <p class="desc">Premium instant coffee.</p>
+            <p>100 g</p>
+            <span>₹330</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/sunbean.jpeg" alt="Sunbean Coffee">
+            <h3>Sunbean Coffee</h3>
+            <p class="desc">Smooth instant coffee powder.</p>
+            <p>100 g</p>
+            <span>₹280</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/tatateagold.jpeg" alt="Tata Tea Gold">
+            <h3>Tata Tea Gold</h3>
+            <p class="desc">Assam tea with delicate aroma.</p>
+            <p>500 g</p>
+            <span>₹245</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/tajmahal.jpeg" alt="Taj Mahal Tea">
+            <h3>Taj Mahal Tea</h3>
+            <p class="desc">Precious tea with exquisite flavor.</p>
+            <p>500 g</p>
+            <span>₹340</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/greentea.jpeg" alt="Tetley Green Tea">
+            <h3>Tetley Green Tea</h3>
+            <p class="desc">Healthy pure green tea bags.</p>
+            <p>100 g</p>
+            <span>₹185</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/redlabel.jpeg" alt="Red Label Tea">
+            <h3>Red Label Tea</h3>
+            <p class="desc">Brooke Bond rich taste tea.</p>
+            <p>500 g</p>
+            <span>₹260</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 2: Juices & Chilled Beverages -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Juices & Chilled Beverages</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="i/real.jpeg" alt="Real Mixed Fruit">
+            <h3>Réal Mixed Fruit</h3>
+            <p class="desc">Natural goodness of mixed fruits.</p>
+            <p>1 L</p>
+            <span>₹115</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/tropicana.jpeg" alt="Tropicana Orange">
+            <h3>Tropicana Orange</h3>
+            <p class="desc">100% real orange juice.</p>
+            <p>1 L</p>
+            <span>₹125</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/frooti.jpeg" alt="Frooti Mango">
+            <h3>Frooti Mango</h3>
+            <p class="desc">Juicy fresh mango drink.</p>
+            <p>600 ml</p>
+            <span>₹45</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/maaza.jpeg" alt="Maaza Mango">
+            <h3>Maaza Mango</h3>
+            <p class="desc">Thick Alphonso mango drink.</p>
+            <p>600 ml</p>
+            <span>₹42</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/pperboat.jpeg" alt="Paper Boat Aamras">
+            <h3>Paper Boat Aamras</h3>
+            <p class="desc">Traditional Indian mango treat.</p>
+            <p>250 ml</p>
+            <span>₹35</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/pulpy.jpeg" alt="Minute Maid Pulpy">
+            <h3>Minute Maid Pulpy Orange</h3>
+            <p class="desc">Orange juice with real fruit pulp.</p>
+            <p>400 ml</p>
+            <span>₹40</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/bnatural.jpeg" alt="B Natural Fruit">
+            <h3>B Natural Mixed Fruit</h3>
+            <p class="desc">100% Indian fruit goodness.</p>
+            <p>1 L</p>
+            <span>₹99</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/happy.jpeg" alt="Appy Fizz">
+            <h3>Appy Fizz</h3>
+            <p class="desc">Sparkling crisp apple juice.</p>
+            <p>600 ml</p>
+            <span>₹38</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 3: Cafe Munchies & Snacks -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Cafe Munchies & Snacks</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="i/doritos.jpeg" alt="Doritos Cheese">
+            <h3>Doritos Cheese Nachos</h3>
+            <p class="desc">Crunchy cheesy tortilla chips.</p>
+            <p>82 g</p>
+            <span>₹50</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/pringles.jpeg" alt="Pringles Sour Cream">
+            <h3>Pringles Sour Cream</h3>
+            <p class="desc">Stackable crispy potato chips.</p>
+            <p>107 g</p>
+            <span>₹110</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/lays.jpeg" alt="Lay's Salted">
+            <h3>Lay's Classic Salted</h3>
+            <p class="desc">Crispy salted potato chips.</p>
+            <p>50 g</p>
+            <span>₹20</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/lays-magic.jpeg" alt="Lay's Magic Masala">
+            <h3>Lay's Magic Masala</h3>
+            <p class="desc">Spicy tangy Indian blend chips.</p>
+            <p>50 g</p>
+            <span>₹20</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/ferrero.jpeg" alt="Ferrero Rocher">
+            <h3>Ferrero Rocher</h3>
+            <p class="desc">Hazelnut & milk chocolate pralines.</p>
+            <p>16 pcs</p>
+            <span>₹399</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/dairymilk.jpeg" alt="Dairy Milk">
+            <h3>Cadbury Dairy Milk</h3>
+            <p class="desc">Smooth and creamy chocolate.</p>
+            <p>60 g</p>
+            <span>₹80</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/oreo.jpeg" alt="Oreo Cookies">
+            <h3>Cadbury Oreo</h3>
+            <p class="desc">Vanilla creme chocolate cookies.</p>
+            <p>120 g</p>
+            <span>₹35</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/bourbon.jpeg" alt="Britannia Bourbon">
+            <h3>Britannia Bourbon</h3>
+            <p class="desc">Chocolate cream crunchy biscuits.</p>
+            <p>150 g</p>
+            <span>₹40</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-col">
+            <img src="i/image.png" alt="Zepto Logo" class="logo" style="margin-bottom: 14px;">
+            <p style="font-size: 13.5px; line-height: 1.6; margin-bottom: 14px;">
+                Zepto Cafe brings your favorite hot brews, iced drinks, snacks, and bakery treats straight to your door in 10 minutes.
+            </p>
+            <div style="display:flex; gap: 12px; font-size: 18px;">
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-instagram"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-twitter-x"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-facebook"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Categories</h4>
+            <ul>
+                <li><a href="cafe.html">Hot Coffees & Teas</a></li>
+                <li><a href="fresh.html">Fresh Farm Produce</a></li>
+                <li><a href="home.html">Home Cleaning Essentials</a></li>
+                <li><a href="electronics.html">Electronics & Gadgets</a></li>
+                <li><a href="mobiles.html">Smartphones & Cases</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Support & Help</h4>
+            <ul>
+                <li><a href="#" onclick="openLocationModal(); return false;">Delivery Locations</a></li>
+                <li><a href="#" onclick="openLogin(); return false;">Customer Login</a></li>
+                <li><a href="#" onclick="openCart(); return false;">View Cart</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Download Zepto App</h4>
+            <p style="font-size: 13px; margin-bottom: 14px;">Real-time rider tracking and exclusive app deals.</p>
+            <img src="i/1.png" class="store" alt="App Store & Play Store">
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div>© 2026 Zepto Clone. Freshly delivered in 10 minutes.</div>
+        <div style="display:flex; gap:16px;">
+            <span>⚡ 10-Minute Delivery</span>
+            <span>☕ Handcrafted Flavors</span>
+            <span>🛡️ 100% Quality Guaranteed</span>
+        </div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

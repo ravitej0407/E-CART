@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEPTO Beauty - Haircare, Skincare, Shampoos & Grooming</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        if (localStorage.getItem("zepto_theme") === "dark") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay"></div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="login-modal">
+    <div class="popup">
+        <div class="left">
+            <img src="i/image.png" class="logo" alt="Zepto">
+            <h1>Everyday Low Prices<br>in 10 minutes</h1>
+            <p class="subtitle">Quick commerce at lightning speed</p>
+
+            <div id="loginStep1" class="login-step">
+                <div class="phone-box">
+                    <select><option>🇮🇳 IN</option></select>
+                    <span>+91</span>
+                    <input type="tel" id="loginPhoneInput" placeholder="Enter Phone Number" maxlength="10">
+                </div>
+                <div class="name-input-box">
+                    <input type="text" id="loginNameInput" placeholder="Your Name (Optional)">
+                </div>
+                <button class="continue" type="button" onclick="handleContinuePhone()">
+                    <span>Continue</span> <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="loginStep2" class="login-step" style="display: none;">
+                <p class="otp-hint-text">Enter OTP sent to <strong id="displayOtpPhone">+91</strong></p>
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-box" id="otp1">
+                    <input type="text" maxlength="1" class="otp-box" id="otp2">
+                    <input type="text" maxlength="1" class="otp-box" id="otp3">
+                    <input type="text" maxlength="1" class="otp-box" id="otp4">
+                </div>
+                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Demo hint: sample code 1234 prefilled)</p>
+                <p class="resend-text" onclick="startOtpTimer()">Resend OTP in <span id="otpCountdown">30s</span></p>
+                <button class="continue" type="button" onclick="verifyAndLogin()">
+                    <i class="bi bi-shield-check"></i> <span>Verify & Login</span>
+                </button>
+            </div>
+
+            <p class="terms">
+                By continuing, you agree to our<br>
+                <span>Terms of Service</span> & <span>Privacy Policy</span>
+            </p>
+        </div>
+
+        <div class="right">
+            <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
+            <img src="i/2.png" class="mobile" alt="Zepto App">
+            <h2>Order faster & easier<br>every time</h2>
+            <p>Scan to download the Zepto App</p>
+            <div class="store-badges">
+                <img src="i/1.png" class="store" alt="App Store & Play Store">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Location Modal -->
+<div id="locationModal" class="location-modal">
+    <div class="location-modal-header">
+        <h2><i class="bi bi-geo-alt-fill"></i> Enter Delivery Address</h2>
+        <i class="bi bi-x-lg close-loc" onclick="closeLocationModal()"></i>
+    </div>
+
+    <button type="button" id="gpsDetectBtn" class="gps-detect-btn" onclick="detectLocationGPS()">
+        <i class="bi bi-crosshair"></i> Use Current Location (GPS)
+    </button>
+
+    <div class="divider-with-text"><span>Or Enter Address Details</span></div>
+
+    <form class="address-form" onsubmit="saveAddressForm(event)">
+        <div class="form-group">
+            <label for="locAreaSelect">Area / Locality *</label>
+            <select id="locAreaSelect" class="form-select" required>
+                <option value="Indiranagar">Indiranagar, Bengaluru</option>
+                <option value="Koramangala">Koramangala, Bengaluru</option>
+                <option value="HSR Layout">HSR Layout, Bengaluru</option>
+                <option value="Whitefield">Whitefield, Bengaluru</option>
+                <option value="Electronic City">Electronic City, Bengaluru</option>
+                <option value="Bellandur">Bellandur, Bengaluru</option>
+                <option value="Marathahalli">Marathahalli, Bengaluru</option>
+                <option value="BTM Layout">BTM Layout, Bengaluru</option>
+                <option value="Jayanagar">Jayanagar, Bengaluru</option>
+                <option value="JP Nagar">JP Nagar, Bengaluru</option>
+                <option value="Malleshwaram">Malleshwaram, Bengaluru</option>
+                <option value="Rajajinagar">Rajajinagar, Bengaluru</option>
+                <option value="Hebbal">Hebbal, Bengaluru</option>
+                <option value="MG Road">MG Road, Bengaluru</option>
+                <option value="Yelahanka">Yelahanka, Bengaluru</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="locFlatInput">Flat / House / Building Name *</label>
+            <input type="text" id="locFlatInput" class="form-input" placeholder="e.g. Flat 402, Sunshine Heights" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="locStreetInput">Street / Landmark</label>
+                <input type="text" id="locStreetInput" class="form-input" placeholder="e.g. 100 Feet Road">
+            </div>
+            <div class="form-group">
+                <label for="locPincodeInput">Pincode</label>
+                <input type="text" id="locPincodeInput" class="form-input" placeholder="e.g. 560038" maxlength="6">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Save Address As</label>
+            <div class="address-tag-group">
+                <button type="button" class="tag-btn active" data-tag="Home" onclick="selectAddressTag('Home')">🏠 Home</button>
+                <button type="button" class="tag-btn" data-tag="Work" onclick="selectAddressTag('Work')">💼 Work</button>
+                <button type="button" class="tag-btn" data-tag="Other" onclick="selectAddressTag('Other')">📍 Other</button>
+            </div>
+        </div>
+
+        <button type="submit" class="save-address-btn">Save Address & Deliver Here</button>
+    </form>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cartDrawer" class="cart-drawer">
+    <div class="cart-drawer-header">
+        <h3><i class="bi bi-bag-check-fill" style="color:var(--brand-purple);"></i> My Cart <span id="drawerCartCount">(0 items)</span></h3>
+        <button class="close-cart-btn" onclick="closeCart()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cartDrawerBody" class="cart-items-body"></div>
+    <div id="cartDrawerFooter" class="cart-drawer-footer" style="display: none;">
+        <div class="cart-bill-row">
+            <span>Item Subtotal</span>
+            <span id="cartBillSubtotal">₹0</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Delivery Fee (10 mins)</span>
+            <span id="cartBillDelivery" style="color:var(--accent-green);font-weight:700;">FREE</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Handling Fee</span>
+            <span>₹5</span>
+        </div>
+        <div class="cart-bill-row total">
+            <span>To Pay</span>
+            <span id="cartBillTotal" style="color:var(--accent-pink);">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkoutCart()">Proceed to Checkout <i class="bi bi-arrow-right"></i></button>
+    </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <a href="index.html">
+            <img src="i/image.png" alt="ZEPTO Logo" class="logo">
+        </a>
+        <div class="delivery-box" onclick="openLocationModal()" title="Click to change delivery address">
+            <div class="flash-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="delivery-text">
+                <div class="time"><span>10 MINS</span> Delivery</div>
+                <div class="loc-address" id="currentLocationDisplay">
+                    <strong>🏠 Home</strong> - Indiranagar, Bengaluru
+                </div>
+            </div>
+            <i class="bi bi-chevron-down chevron"></i>
+        </div>
+    </div>
+
+    <div class="searchbox">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search shampoos, face wash, serums, skincare..." class="search-input">
+        <button class="search-button">Search</button>
+    </div>
+
+    <div class="header-right">
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <div id="userWidget" class="user-widget">
+            <button class="login-btn" onclick="openLogin()">
+                <i class="bi bi-person-circle"></i>
+                <span>Login</span>
+            </button>
+        </div>
+
+        <button class="cart-btn" onclick="openCart()">
+            <i class="bi bi-cart3"></i>
+            <span>Cart</span>
+            <span id="cartCountBadge" class="cart-count-badge">0</span>
+        </button>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="index.html"><i class="bi bi-bag-heart"></i> All</a></li>
+        <li><a href="cafe.html"><i class="bi bi-cup-hot"></i> Cafe</a></li>
+        <li><a href="home.html"><i class="bi bi-house-door"></i> Home</a></li>
+        <li><a href="toys.html"><i class="bi bi-controller"></i> Toys</a></li>
+        <li><a href="fresh.html"><i class="bi bi-apple"></i> Fresh</a></li>
+        <li><a href="electronics.html"><i class="bi bi-headphones"></i> Electronics</a></li>
+        <li><a href="mobiles.html"><i class="bi bi-phone"></i> Mobiles</a></li>
+        <li><a href="beauty.html" class="active"><i class="bi bi-stars"></i> Beauty</a></li>
+        <li><a href="fashion.html"><i class="bi bi-shirt"></i> Fashion</a></li>
+    </ul>
+</nav>
+
+<!-- Category Hero Banner -->
+<div class="category-hero" style="background: linear-gradient(135deg, rgba(244, 114, 182, 0.15), rgba(168, 85, 247, 0.15));">
+    <div class="category-hero-text">
+        <h1><i class="bi bi-stars" style="color:#db2777;"></i> Beauty, Haircare & Personal Care</h1>
+        <p>Salon-quality hair care, dermatologist recommended skincare, serums & body lotions in 10 minutes!</p>
+    </div>
+    <div class="category-badges">
+        <span class="category-pill"><i class="bi bi-shield-check" style="color:#10b981;"></i> 100% Genuine Brands</span>
+        <span class="category-pill"><i class="bi bi-flower1" style="color:#db2777;"></i> Dermatologist Approved</span>
+    </div>
+</div>
+
+<!-- SECTION 1: Hair Care -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Hair Care</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="i/dove.jpeg" alt="Dove Shampoo">
+            <h3>Dove Shampoo</h3>
+            <p class="desc">Smooth & silky hair shampoo.</p>
+            <p>340 ml</p>
+            <span>₹349</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/headns.jpeg" alt="Head & Shoulders">
+            <h3>Head & Shoulders</h3>
+            <p class="desc">Anti-dandruff daily shampoo.</p>
+            <p>340 ml</p>
+            <span>₹389</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/clinik.jpeg" alt="Clinic Plus">
+            <h3>Clinic Plus Shampoo</h3>
+            <p class="desc">Strong & healthy hair care.</p>
+            <p>650 ml</p>
+            <span>₹299</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/pantene.jpeg" alt="Pantene">
+            <h3>Pantene Shampoo</h3>
+            <p class="desc">Hair fall control formula.</p>
+            <p>340 ml</p>
+            <span>₹329</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/loreal.jpeg" alt="L'Oréal">
+            <h3>L'Oréal Paris</h3>
+            <p class="desc">Total Repair 5 shampoo.</p>
+            <p>340 ml</p>
+            <span>₹399</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/tres.jpeg" alt="Tresemmé">
+            <h3>Tresemmé Keratin</h3>
+            <p class="desc">Keratin smooth shampoo.</p>
+            <p>340 ml</p>
+            <span>₹429</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/para.jpeg" alt="Parachute">
+            <h3>Parachute Oil</h3>
+            <p class="desc">100% pure coconut hair oil.</p>
+            <p>500 ml</p>
+            <span>₹249</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/iduleka.jpeg" alt="Indulekha">
+            <h3>Indulekha Bringha</h3>
+            <p class="desc">Ayurvedic hair oil.</p>
+            <p>100 ml</p>
+            <span>₹432</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 2: Skincare & Body -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Skincare & Body Essentials</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1556228720-195a672e8a03?w=300&q=80" alt="Cetaphil">
+            <h3>Cetaphil Cleanser</h3>
+            <p class="desc">Gentle hydrating skin cleanser.</p>
+            <p>125 ml</p>
+            <span>₹399</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=300&q=80" alt="Sunscreen">
+            <h3>The Derma Co Sunscreen</h3>
+            <p class="desc">1% Hyaluronic acid aqua gel SPF 50.</p>
+            <p>50 g</p>
+            <span>₹499</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=300&q=80" alt="Moisturizer">
+            <h3>Neutrogena Hydro Boost</h3>
+            <p class="desc">Water gel moisturizer with hyaluronic.</p>
+            <p>50 g</p>
+            <span>₹450</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=300&q=80" alt="Serum">
+            <h3>Minimalist Face Serum</h3>
+            <p class="desc">2% Salicylic acid serum for clear skin.</p>
+            <p>30 ml</p>
+            <span>₹549</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=300&q=80" alt="Body Lotion">
+            <h3>Vaseline Cocoa Glow</h3>
+            <p class="desc">Pure cocoa butter luminous glow lotion.</p>
+            <p>400 ml</p>
+            <span>₹315</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1607006314352-785368a5c317?w=300&q=80" alt="Soap Bar">
+            <h3>Fiama Gel Soap Bars</h3>
+            <p class="desc">Peach & avocado soft skin soap.</p>
+            <p>Pack of 3</p>
+            <span>₹199</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1556228722-d0b73c4310a0?w=300&q=80" alt="Face Cream">
+            <h3>Nivea Soft Cream</h3>
+            <p class="desc">Jojoba oil & vitamin E light cream.</p>
+            <p>200 ml</p>
+            <span>₹280</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=300&q=80" alt="Cleansing Water">
+            <h3>Garnier Micellar Water</h3>
+            <p class="desc">Removes makeup & cleanses in 1 swipe.</p>
+            <p>125 ml</p>
+            <span>₹199</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-col">
+            <img src="i/image.png" alt="Zepto Logo" class="logo" style="margin-bottom: 14px;">
+            <p style="font-size: 13.5px; line-height: 1.6; margin-bottom: 14px;">
+                Look and feel your absolute best. Zepto Beauty delivers 100% genuine hair care, dermatologist skincare, body wash, and grooming essentials in 10 minutes.
+            </p>
+            <div style="display:flex; gap: 12px; font-size: 18px;">
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-instagram"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-twitter-x"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-facebook"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Categories</h4>
+            <ul>
+                <li><a href="beauty.html">Hair Care & Shampoos</a></li>
+                <li><a href="fresh.html">Fresh Produce & Fruits</a></li>
+                <li><a href="cafe.html">Cafe Beverages & Bites</a></li>
+                <li><a href="home.html">Home Cleaning Essentials</a></li>
+                <li><a href="fashion.html">Fashion & Trends</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Customer Support</h4>
+            <ul>
+                <li><a href="#" onclick="openLocationModal(); return false;">Delivery Locations</a></li>
+                <li><a href="#" onclick="openLogin(); return false;">Customer Login</a></li>
+                <li><a href="#" onclick="openCart(); return false;">Shopping Cart</a></li>
+                <li><a href="#">Skin & Hair Advice</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Download Zepto App</h4>
+            <p style="font-size: 13px; margin-bottom: 14px;">Explore beauty routines with 10-minute doorstep delivery.</p>
+            <img src="i/1.png" class="store" alt="App Store & Play Store">
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div>© 2026 Zepto Clone. Beauty & glow in 10 minutes.</div>
+        <div style="display:flex; gap:16px;">
+            <span>⚡ 10-Minute Delivery</span>
+            <span>🛡️ 100% Genuine Certified Cosmetics</span>
+            <span>💳 Safe Online Payments</span>
+        </div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

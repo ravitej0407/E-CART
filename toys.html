@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEPTO Toys - Board Games, Puzzles, Action Figures & LEGO</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        if (localStorage.getItem("zepto_theme") === "dark") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay"></div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="login-modal">
+    <div class="popup">
+        <div class="left">
+            <img src="i/image.png" class="logo" alt="Zepto">
+            <h1>Everyday Low Prices<br>in 10 minutes</h1>
+            <p class="subtitle">Quick commerce at lightning speed</p>
+
+            <div id="loginStep1" class="login-step">
+                <div class="phone-box">
+                    <select><option>🇮🇳 IN</option></select>
+                    <span>+91</span>
+                    <input type="tel" id="loginPhoneInput" placeholder="Enter Phone Number" maxlength="10">
+                </div>
+                <div class="name-input-box">
+                    <input type="text" id="loginNameInput" placeholder="Your Name (Optional)">
+                </div>
+                <button class="continue" type="button" onclick="handleContinuePhone()">
+                    <span>Continue</span> <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="loginStep2" class="login-step" style="display: none;">
+                <p class="otp-hint-text">Enter OTP sent to <strong id="displayOtpPhone">+91</strong></p>
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-box" id="otp1">
+                    <input type="text" maxlength="1" class="otp-box" id="otp2">
+                    <input type="text" maxlength="1" class="otp-box" id="otp3">
+                    <input type="text" maxlength="1" class="otp-box" id="otp4">
+                </div>
+                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Demo hint: sample code 1234 prefilled)</p>
+                <p class="resend-text" onclick="startOtpTimer()">Resend OTP in <span id="otpCountdown">30s</span></p>
+                <button class="continue" type="button" onclick="verifyAndLogin()">
+                    <i class="bi bi-shield-check"></i> <span>Verify & Login</span>
+                </button>
+            </div>
+
+            <p class="terms">
+                By continuing, you agree to our<br>
+                <span>Terms of Service</span> & <span>Privacy Policy</span>
+            </p>
+        </div>
+
+        <div class="right">
+            <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
+            <img src="i/2.png" class="mobile" alt="Zepto App">
+            <h2>Order faster & easier<br>every time</h2>
+            <p>Scan to download the Zepto App</p>
+            <div class="store-badges">
+                <img src="i/1.png" class="store" alt="App Store & Play Store">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Location Modal -->
+<div id="locationModal" class="location-modal">
+    <div class="location-modal-header">
+        <h2><i class="bi bi-geo-alt-fill"></i> Enter Delivery Address</h2>
+        <i class="bi bi-x-lg close-loc" onclick="closeLocationModal()"></i>
+    </div>
+
+    <button type="button" id="gpsDetectBtn" class="gps-detect-btn" onclick="detectLocationGPS()">
+        <i class="bi bi-crosshair"></i> Use Current Location (GPS)
+    </button>
+
+    <div class="divider-with-text"><span>Or Enter Address Details</span></div>
+
+    <form class="address-form" onsubmit="saveAddressForm(event)">
+        <div class="form-group">
+            <label for="locAreaSelect">Area / Locality *</label>
+            <select id="locAreaSelect" class="form-select" required>
+                <option value="Indiranagar">Indiranagar, Bengaluru</option>
+                <option value="Koramangala">Koramangala, Bengaluru</option>
+                <option value="HSR Layout">HSR Layout, Bengaluru</option>
+                <option value="Whitefield">Whitefield, Bengaluru</option>
+                <option value="Electronic City">Electronic City, Bengaluru</option>
+                <option value="Bellandur">Bellandur, Bengaluru</option>
+                <option value="Marathahalli">Marathahalli, Bengaluru</option>
+                <option value="BTM Layout">BTM Layout, Bengaluru</option>
+                <option value="Jayanagar">Jayanagar, Bengaluru</option>
+                <option value="JP Nagar">JP Nagar, Bengaluru</option>
+                <option value="Malleshwaram">Malleshwaram, Bengaluru</option>
+                <option value="Rajajinagar">Rajajinagar, Bengaluru</option>
+                <option value="Hebbal">Hebbal, Bengaluru</option>
+                <option value="MG Road">MG Road, Bengaluru</option>
+                <option value="Yelahanka">Yelahanka, Bengaluru</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="locFlatInput">Flat / House / Building Name *</label>
+            <input type="text" id="locFlatInput" class="form-input" placeholder="e.g. Flat 402, Sunshine Heights" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="locStreetInput">Street / Landmark</label>
+                <input type="text" id="locStreetInput" class="form-input" placeholder="e.g. 100 Feet Road">
+            </div>
+            <div class="form-group">
+                <label for="locPincodeInput">Pincode</label>
+                <input type="text" id="locPincodeInput" class="form-input" placeholder="e.g. 560038" maxlength="6">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Save Address As</label>
+            <div class="address-tag-group">
+                <button type="button" class="tag-btn active" data-tag="Home" onclick="selectAddressTag('Home')">🏠 Home</button>
+                <button type="button" class="tag-btn" data-tag="Work" onclick="selectAddressTag('Work')">💼 Work</button>
+                <button type="button" class="tag-btn" data-tag="Other" onclick="selectAddressTag('Other')">📍 Other</button>
+            </div>
+        </div>
+
+        <button type="submit" class="save-address-btn">Save Address & Deliver Here</button>
+    </form>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cartDrawer" class="cart-drawer">
+    <div class="cart-drawer-header">
+        <h3><i class="bi bi-bag-check-fill" style="color:var(--brand-purple);"></i> My Cart <span id="drawerCartCount">(0 items)</span></h3>
+        <button class="close-cart-btn" onclick="closeCart()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cartDrawerBody" class="cart-items-body"></div>
+    <div id="cartDrawerFooter" class="cart-drawer-footer" style="display: none;">
+        <div class="cart-bill-row">
+            <span>Item Subtotal</span>
+            <span id="cartBillSubtotal">₹0</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Delivery Fee (10 mins)</span>
+            <span id="cartBillDelivery" style="color:var(--accent-green);font-weight:700;">FREE</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Handling Fee</span>
+            <span>₹5</span>
+        </div>
+        <div class="cart-bill-row total">
+            <span>To Pay</span>
+            <span id="cartBillTotal" style="color:var(--accent-pink);">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkoutCart()">Proceed to Checkout <i class="bi bi-arrow-right"></i></button>
+    </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <a href="index.html">
+            <img src="i/image.png" alt="ZEPTO Logo" class="logo">
+        </a>
+        <div class="delivery-box" onclick="openLocationModal()" title="Click to change delivery address">
+            <div class="flash-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="delivery-text">
+                <div class="time"><span>10 MINS</span> Delivery</div>
+                <div class="loc-address" id="currentLocationDisplay">
+                    <strong>🏠 Home</strong> - Indiranagar, Bengaluru
+                </div>
+            </div>
+            <i class="bi bi-chevron-down chevron"></i>
+        </div>
+    </div>
+
+    <div class="searchbox">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search board games, Lego, Uno, Hot Wheels..." class="search-input">
+        <button class="search-button">Search</button>
+    </div>
+
+    <div class="header-right">
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <div id="userWidget" class="user-widget">
+            <button class="login-btn" onclick="openLogin()">
+                <i class="bi bi-person-circle"></i>
+                <span>Login</span>
+            </button>
+        </div>
+
+        <button class="cart-btn" onclick="openCart()">
+            <i class="bi bi-cart3"></i>
+            <span>Cart</span>
+            <span id="cartCountBadge" class="cart-count-badge">0</span>
+        </button>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="index.html"><i class="bi bi-bag-heart"></i> All</a></li>
+        <li><a href="cafe.html"><i class="bi bi-cup-hot"></i> Cafe</a></li>
+        <li><a href="home.html"><i class="bi bi-house-door"></i> Home</a></li>
+        <li><a href="toys.html" class="active"><i class="bi bi-controller"></i> Toys</a></li>
+        <li><a href="fresh.html"><i class="bi bi-apple"></i> Fresh</a></li>
+        <li><a href="electronics.html"><i class="bi bi-headphones"></i> Electronics</a></li>
+        <li><a href="mobiles.html"><i class="bi bi-phone"></i> Mobiles</a></li>
+        <li><a href="beauty.html"><i class="bi bi-stars"></i> Beauty</a></li>
+        <li><a href="fashion.html"><i class="bi bi-shirt"></i> Fashion</a></li>
+    </ul>
+</nav>
+
+<!-- Category Hero Banner -->
+<div class="category-hero" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(139, 92, 246, 0.15));">
+    <div class="category-hero-text">
+        <h1><i class="bi bi-controller" style="color:#ec4899;"></i> Toys, Games & Creative Fun</h1>
+        <p>Exciting board games, building bricks, action figures & soft toys delivered in 10 minutes for playtime!</p>
+    </div>
+    <div class="category-badges">
+        <span class="category-pill"><i class="bi bi-dice-5-fill" style="color:#ec4899;"></i> Family Game Night</span>
+        <span class="category-pill"><i class="bi bi-puzzle-fill" style="color:#8b5cf6;"></i> STEM & Puzzles</span>
+    </div>
+</div>
+
+<!-- SECTION 1: Board Games & Puzzles -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Board Games & Card Games</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=300&q=80" alt="Monopoly">
+            <h3>Monopoly Classic</h3>
+            <p class="desc">Fast property trading board game.</p>
+            <p>1 Set</p>
+            <span>₹799</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=300&q=80" alt="UNO Cards">
+            <h3>Mattel UNO Cards</h3>
+            <p class="desc">Classic family card matching game.</p>
+            <p>112 Cards</p>
+            <span>₹149</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=300&q=80" alt="Scrabble">
+            <h3>Scrabble Original</h3>
+            <p class="desc">Word building puzzle board game.</p>
+            <p>1 Set</p>
+            <span>₹649</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1529699211952-734e80c4d42b?w=300&q=80" alt="Chess Set">
+            <h3>Wooden Chess Set</h3>
+            <p class="desc">Handcrafted wooden magnetic chess.</p>
+            <p>1 Board</p>
+            <span>₹499</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1546776310-eef45dd6d63c?w=300&q=80" alt="Jenga Blocks">
+            <h3>Wooden Stacking Tower</h3>
+            <p class="desc">Tumbling block balancing family game.</p>
+            <p>54 Blocks</p>
+            <span>₹399</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1588702547919-26089e690ecc?w=300&q=80" alt="Jigsaw Puzzle">
+            <h3>Landscape 500-Pc Puzzle</h3>
+            <p class="desc">Interlocking premium art jigsaw.</p>
+            <p>500 Pieces</p>
+            <span>₹349</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1591994843349-f415893b3a6b?w=300&q=80" alt="Speed Cube">
+            <h3>Rubik's Speed Cube 3x3</h3>
+            <p class="desc">Smooth turn stickerless brain puzzle.</p>
+            <p>1 pc</p>
+            <span>₹229</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=300&q=80" alt="Party Board Game">
+            <h3>Pictionary Game</h3>
+            <p class="desc">Quick sketch & guess party board game.</p>
+            <p>1 Set</p>
+            <span>₹599</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 2: Action Figures & Soft Toys -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Bricks, Figures & Plushies</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=300&q=80" alt="Lego Blocks">
+            <h3>LEGO Classic Bricks Box</h3>
+            <p class="desc">Creative building bricks for kids.</p>
+            <p>484 Pieces</p>
+            <span>₹2199</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?w=300&q=80" alt="Hot Wheels">
+            <h3>Hot Wheels 5-Car Pack</h3>
+            <p class="desc">Authentic diecast 1:64 racing cars.</p>
+            <p>5 Cars</p>
+            <span>₹649</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=300&q=80" alt="Spider-Man">
+            <h3>Spider-Man 12" Figure</h3>
+            <p class="desc">Titan Hero articulated action figure.</p>
+            <p>1 Figure</p>
+            <span>₹899</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1560859251-d563a49c5e4a?w=300&q=80" alt="Play-Doh">
+            <h3>Play-Doh Rainbow 8-Pack</h3>
+            <p class="desc">Non-toxic squishy modeling clay.</p>
+            <p>8 Cans</p>
+            <span>₹399</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=300&q=80" alt="Teddy Bear">
+            <h3>Giant Soft Teddy Bear</h3>
+            <p class="desc">Super cuddly huggable plush bear.</p>
+            <p>45 cm</p>
+            <span>₹499</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1594787318286-3d835c1d207f?w=300&q=80" alt="RC Monster Car">
+            <h3>RC Rock Crawler Truck</h3>
+            <p class="desc">4WD suspension remote control truck.</p>
+            <p>1 Set</p>
+            <span>₹999</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=300&q=80" alt="Barbie Doll">
+            <h3>Barbie Fashionistas Doll</h3>
+            <p class="desc">Dress and accessories fashion doll.</p>
+            <p>1 Doll</p>
+            <span>₹749</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=300&q=80" alt="Art Set">
+            <h3>Faber-Castell Pens</h3>
+            <p class="desc">Connector washable bright sketch pens.</p>
+            <p>25 Pens</p>
+            <span>₹175</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-col">
+            <img src="i/image.png" alt="Zepto Logo" class="logo" style="margin-bottom: 14px;">
+            <p style="font-size: 13.5px; line-height: 1.6; margin-bottom: 14px;">
+                Zepto Toys brings joy to your doorstep! Get board games, Lego sets, action figures, art kits, and cuddly plushies delivered in 10 minutes.
+            </p>
+            <div style="display:flex; gap: 12px; font-size: 18px;">
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-instagram"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-twitter-x"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-facebook"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Categories</h4>
+            <ul>
+                <li><a href="toys.html">Toys & Board Games</a></li>
+                <li><a href="cafe.html">Cafe Drinks & Treats</a></li>
+                <li><a href="fresh.html">Fresh Produce & Fruits</a></li>
+                <li><a href="electronics.html">Electronics & Tech</a></li>
+                <li><a href="fashion.html">Fashion & Trends</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Customer Support</h4>
+            <ul>
+                <li><a href="#" onclick="openLocationModal(); return false;">Delivery Locations</a></li>
+                <li><a href="#" onclick="openLogin(); return false;">My Account</a></li>
+                <li><a href="#" onclick="openCart(); return false;">View Cart</a></li>
+                <li><a href="#">Child Safety Standards</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Download Zepto App</h4>
+            <p style="font-size: 13px; margin-bottom: 14px;">Shop fun toys and games with 10-minute instant delivery.</p>
+            <img src="i/1.png" class="store" alt="App Store & Play Store">
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div>© 2026 Zepto Clone. Bringing fun in 10 minutes.</div>
+        <div style="display:flex; gap:16px;">
+            <span>⚡ 10-Minute Delivery</span>
+            <span>🛡️ 100% Genuine Brands</span>
+            <span>🎲 Pure Family Fun</span>
+        </div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

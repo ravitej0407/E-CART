@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEPTO Home - Laundry, Detergents & Cleaning Essentials</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        if (localStorage.getItem("zepto_theme") === "dark") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay"></div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="login-modal">
+    <div class="popup">
+        <div class="left">
+            <img src="i/image.png" class="logo" alt="Zepto">
+            <h1>Everyday Low Prices<br>in 10 minutes</h1>
+            <p class="subtitle">Quick commerce at lightning speed</p>
+
+            <div id="loginStep1" class="login-step">
+                <div class="phone-box">
+                    <select><option>🇮🇳 IN</option></select>
+                    <span>+91</span>
+                    <input type="tel" id="loginPhoneInput" placeholder="Enter Phone Number" maxlength="10">
+                </div>
+                <div class="name-input-box">
+                    <input type="text" id="loginNameInput" placeholder="Your Name (Optional)">
+                </div>
+                <button class="continue" type="button" onclick="handleContinuePhone()">
+                    <span>Continue</span> <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="loginStep2" class="login-step" style="display: none;">
+                <p class="otp-hint-text">Enter OTP sent to <strong id="displayOtpPhone">+91</strong></p>
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-box" id="otp1">
+                    <input type="text" maxlength="1" class="otp-box" id="otp2">
+                    <input type="text" maxlength="1" class="otp-box" id="otp3">
+                    <input type="text" maxlength="1" class="otp-box" id="otp4">
+                </div>
+                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Demo hint: sample code 1234 prefilled)</p>
+                <p class="resend-text" onclick="startOtpTimer()">Resend OTP in <span id="otpCountdown">30s</span></p>
+                <button class="continue" type="button" onclick="verifyAndLogin()">
+                    <i class="bi bi-shield-check"></i> <span>Verify & Login</span>
+                </button>
+            </div>
+
+            <p class="terms">
+                By continuing, you agree to our<br>
+                <span>Terms of Service</span> & <span>Privacy Policy</span>
+            </p>
+        </div>
+
+        <div class="right">
+            <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
+            <img src="i/2.png" class="mobile" alt="Zepto App">
+            <h2>Order faster & easier<br>every time</h2>
+            <p>Scan to download the Zepto App</p>
+            <div class="store-badges">
+                <img src="i/1.png" class="store" alt="App Store & Play Store">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Location Modal -->
+<div id="locationModal" class="location-modal">
+    <div class="location-modal-header">
+        <h2><i class="bi bi-geo-alt-fill"></i> Enter Delivery Address</h2>
+        <i class="bi bi-x-lg close-loc" onclick="closeLocationModal()"></i>
+    </div>
+
+    <button type="button" id="gpsDetectBtn" class="gps-detect-btn" onclick="detectLocationGPS()">
+        <i class="bi bi-crosshair"></i> Use Current Location (GPS)
+    </button>
+
+    <div class="divider-with-text"><span>Or Enter Address Details</span></div>
+
+    <form class="address-form" onsubmit="saveAddressForm(event)">
+        <div class="form-group">
+            <label for="locAreaSelect">Area / Locality *</label>
+            <select id="locAreaSelect" class="form-select" required>
+                <option value="Indiranagar">Indiranagar, Bengaluru</option>
+                <option value="Koramangala">Koramangala, Bengaluru</option>
+                <option value="HSR Layout">HSR Layout, Bengaluru</option>
+                <option value="Whitefield">Whitefield, Bengaluru</option>
+                <option value="Electronic City">Electronic City, Bengaluru</option>
+                <option value="Bellandur">Bellandur, Bengaluru</option>
+                <option value="Marathahalli">Marathahalli, Bengaluru</option>
+                <option value="BTM Layout">BTM Layout, Bengaluru</option>
+                <option value="Jayanagar">Jayanagar, Bengaluru</option>
+                <option value="JP Nagar">JP Nagar, Bengaluru</option>
+                <option value="Malleshwaram">Malleshwaram, Bengaluru</option>
+                <option value="Rajajinagar">Rajajinagar, Bengaluru</option>
+                <option value="Hebbal">Hebbal, Bengaluru</option>
+                <option value="MG Road">MG Road, Bengaluru</option>
+                <option value="Yelahanka">Yelahanka, Bengaluru</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="locFlatInput">Flat / House / Building Name *</label>
+            <input type="text" id="locFlatInput" class="form-input" placeholder="e.g. Flat 402, Sunshine Heights" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="locStreetInput">Street / Landmark</label>
+                <input type="text" id="locStreetInput" class="form-input" placeholder="e.g. 100 Feet Road">
+            </div>
+            <div class="form-group">
+                <label for="locPincodeInput">Pincode</label>
+                <input type="text" id="locPincodeInput" class="form-input" placeholder="e.g. 560038" maxlength="6">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Save Address As</label>
+            <div class="address-tag-group">
+                <button type="button" class="tag-btn active" data-tag="Home" onclick="selectAddressTag('Home')">🏠 Home</button>
+                <button type="button" class="tag-btn" data-tag="Work" onclick="selectAddressTag('Work')">💼 Work</button>
+                <button type="button" class="tag-btn" data-tag="Other" onclick="selectAddressTag('Other')">📍 Other</button>
+            </div>
+        </div>
+
+        <button type="submit" class="save-address-btn">Save Address & Deliver Here</button>
+    </form>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cartDrawer" class="cart-drawer">
+    <div class="cart-drawer-header">
+        <h3><i class="bi bi-bag-check-fill" style="color:var(--brand-purple);"></i> My Cart <span id="drawerCartCount">(0 items)</span></h3>
+        <button class="close-cart-btn" onclick="closeCart()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cartDrawerBody" class="cart-items-body"></div>
+    <div id="cartDrawerFooter" class="cart-drawer-footer" style="display: none;">
+        <div class="cart-bill-row">
+            <span>Item Subtotal</span>
+            <span id="cartBillSubtotal">₹0</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Delivery Fee (10 mins)</span>
+            <span id="cartBillDelivery" style="color:var(--accent-green);font-weight:700;">FREE</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Handling Fee</span>
+            <span>₹5</span>
+        </div>
+        <div class="cart-bill-row total">
+            <span>To Pay</span>
+            <span id="cartBillTotal" style="color:var(--accent-pink);">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkoutCart()">Proceed to Checkout <i class="bi bi-arrow-right"></i></button>
+    </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <a href="index.html">
+            <img src="i/image.png" alt="ZEPTO Logo" class="logo">
+        </a>
+        <div class="delivery-box" onclick="openLocationModal()" title="Click to change delivery address">
+            <div class="flash-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="delivery-text">
+                <div class="time"><span>10 MINS</span> Delivery</div>
+                <div class="loc-address" id="currentLocationDisplay">
+                    <strong>🏠 Home</strong> - Indiranagar, Bengaluru
+                </div>
+            </div>
+            <i class="bi bi-chevron-down chevron"></i>
+        </div>
+    </div>
+
+    <div class="searchbox">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search detergent, dishwash, cleaners..." class="search-input">
+        <button class="search-button">Search</button>
+    </div>
+
+    <div class="header-right">
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <div id="userWidget" class="user-widget">
+            <button class="login-btn" onclick="openLogin()">
+                <i class="bi bi-person-circle"></i>
+                <span>Login</span>
+            </button>
+        </div>
+
+        <button class="cart-btn" onclick="openCart()">
+            <i class="bi bi-cart3"></i>
+            <span>Cart</span>
+            <span id="cartCountBadge" class="cart-count-badge">0</span>
+        </button>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="index.html"><i class="bi bi-bag-heart"></i> All</a></li>
+        <li><a href="cafe.html"><i class="bi bi-cup-hot"></i> Cafe</a></li>
+        <li><a href="home.html" class="active"><i class="bi bi-house-door"></i> Home</a></li>
+        <li><a href="toys.html"><i class="bi bi-controller"></i> Toys</a></li>
+        <li><a href="fresh.html"><i class="bi bi-apple"></i> Fresh</a></li>
+        <li><a href="electronics.html"><i class="bi bi-headphones"></i> Electronics</a></li>
+        <li><a href="mobiles.html"><i class="bi bi-phone"></i> Mobiles</a></li>
+        <li><a href="beauty.html"><i class="bi bi-stars"></i> Beauty</a></li>
+        <li><a href="fashion.html"><i class="bi bi-shirt"></i> Fashion</a></li>
+    </ul>
+</nav>
+
+<!-- Category Hero Banner -->
+<div class="category-hero" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.15));">
+    <div class="category-hero-text">
+        <h1><i class="bi bi-house-door-fill" style="color:#2563eb;"></i> Home & Cleaning Essentials</h1>
+        <p>Keep your home sparkling clean with top-tier detergents, floor cleaners, dishwashers & air fresheners</p>
+    </div>
+    <div class="category-badges">
+        <span class="category-pill"><i class="bi bi-shield-check" style="color:#10b981;"></i> 99.9% Germ Protection</span>
+        <span class="category-pill"><i class="bi bi-stars" style="color:#2563eb;"></i> Stain Removal</span>
+    </div>
+</div>
+
+<!-- SECTION 1: Laundry Care & Detergents -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Laundry Care</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="i/ariel.jpeg" alt="Ariel">
+            <h3>Ariel Matic</h3>
+            <p class="desc">Powerful stain removal detergent.</p>
+            <p>1 kg</p>
+            <span>₹299</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/surfexel.jpeg" alt="Surf Excel">
+            <h3>Surf Excel</h3>
+            <p class="desc">Deep clean for everyday washing.</p>
+            <p>1 kg</p>
+            <span>₹285</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/tide.jpeg" alt="Tide">
+            <h3>Tide Plus</h3>
+            <p class="desc">Brightens clothes with every wash.</p>
+            <p>1 kg</p>
+            <span>₹199</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/comfort.jpeg" alt="Comfort">
+            <h3>Comfort</h3>
+            <p class="desc">Keeps clothes soft & fragrant.</p>
+            <p>860 ml</p>
+            <span>₹225</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/vanish.jpeg" alt="Vanish">
+            <h3>Vanish Oxi Action</h3>
+            <p class="desc">Removes tough stains instantly.</p>
+            <p>400 g</p>
+            <span>₹175</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/henko.jpeg" alt="Henko">
+            <h3>Henko Liquid</h3>
+            <p class="desc">Gentle liquid detergent wash.</p>
+            <p>1 L</p>
+            <span>₹249</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/rin.jpeg" alt="Rin">
+            <h3>Rin Detergent Bar</h3>
+            <p class="desc">Sparkling white clothes every wash.</p>
+            <p>250 g</p>
+            <span>₹35</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="i/gadi.jpeg" alt="Ghadi">
+            <h3>Ghadi Powder</h3>
+            <p class="desc">Trusted detergent for daily use.</p>
+            <p>1 kg</p>
+            <span>₹145</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 2: Cleaners & Hygiene -->
+<div class="container">
+    <div class="laundry-header">
+        <h1>Cleaners & Disinfectants</h1>
+        <h4>See All</h4>
+    </div>
+    <div class="products">
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1585421514738-01798e348b17?w=300&q=80" alt="Surface Cleaner">
+            <h3>Lizol Citrus Surface Cleaner</h3>
+            <p class="desc">Kills 99.9% germs, removes grease.</p>
+            <p>1 L</p>
+            <span>₹210</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=300&q=80" alt="Dishwash Gel">
+            <h3>Vim Lemon Dishwash Gel</h3>
+            <p class="desc">Degreasing lemon formula for utensils.</p>
+            <p>750 ml</p>
+            <span>₹185</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=300&q=80" alt="Toilet Cleaner">
+            <h3>Harpic Power Plus</h3>
+            <p class="desc">10x better stain & limescale remover.</p>
+            <p>1 L</p>
+            <span>₹215</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?w=300&q=80" alt="Glass Cleaner">
+            <h3>Colin Glass Cleaner</h3>
+            <p class="desc">Streak-free sparkling shine for windows.</p>
+            <p>500 ml</p>
+            <span>₹110</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=300&q=80" alt="Air Freshener">
+            <h3>Godrej aer Pocket</h3>
+            <p class="desc">Keeps rooms fragrant up to 30 days.</p>
+            <p>Pack of 3</p>
+            <span>₹160</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=300&q=80" alt="Scrub Sponge">
+            <h3>Scotch-Brite Sponges</h3>
+            <p class="desc">Heavy duty dual cleaning sponges.</p>
+            <p>Pack of 3</p>
+            <span>₹85</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&q=80" alt="Antiseptic Liquid">
+            <h3>Dettol Antiseptic Liquid</h3>
+            <p class="desc">First aid & surface disinfection liquid.</p>
+            <p>550 ml</p>
+            <span>₹230</span>
+            <button>Add</button>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1585421514738-01798e348b17?w=300&q=80" alt="Mosquito Vaporizer">
+            <h3>GoodKnight Flash Refills</h3>
+            <p class="desc">Instant mosquito protection vaporizers.</p>
+            <p>Twin Pack</p>
+            <span>₹149</span>
+            <button>Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-col">
+            <img src="i/image.png" alt="Zepto Logo" class="logo" style="margin-bottom: 14px;">
+            <p style="font-size: 13.5px; line-height: 1.6; margin-bottom: 14px;">
+                Zepto Home brings laundry detergents, floor cleaners, dishwashing supplies, and hygiene products straight to your door in 10 minutes.
+            </p>
+            <div style="display:flex; gap: 12px; font-size: 18px;">
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-instagram"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-twitter-x"></i></a>
+                <a href="#" style="color:var(--brand-purple);"><i class="bi bi-facebook"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Categories</h4>
+            <ul>
+                <li><a href="home.html">Laundry & Cleaners</a></li>
+                <li><a href="cafe.html">Hot Brews & Cafe</a></li>
+                <li><a href="fresh.html">Fresh Fruits & Veggies</a></li>
+                <li><a href="electronics.html">Electronics & Gadgets</a></li>
+                <li><a href="mobiles.html">Smartphones & Protection</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Customer Support</h4>
+            <ul>
+                <li><a href="#" onclick="openLocationModal(); return false;">Delivery Addresses</a></li>
+                <li><a href="#" onclick="openLogin(); return false;">My Account</a></li>
+                <li><a href="#" onclick="openCart(); return false;">View Cart</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Get The Zepto App</h4>
+            <p style="font-size: 13px; margin-bottom: 14px;">Instant 10-minute grocery delivery at your fingertips.</p>
+            <img src="i/1.png" class="store" alt="App Store & Play Store">
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div>© 2026 Zepto Clone. Home essentials in 10 minutes.</div>
+        <div style="display:flex; gap:16px;">
+            <span>⚡ 10-Minute Delivery</span>
+            <span>🛡️ 100% Genuine Supplies</span>
+            <span>💳 Safe Online Payments</span>
+        </div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
