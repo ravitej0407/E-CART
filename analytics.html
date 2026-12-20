@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEPTO - SQL Analytics Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        if (localStorage.getItem("zepto_theme") === "dark") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay"></div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="login-modal">
+    <div class="popup">
+        <div class="left">
+            <img src="i/image.png" class="logo" alt="Zepto">
+            <h1>Everyday Low Prices<br>in 10 minutes</h1>
+            <p class="subtitle">Quick commerce at lightning speed</p>
+
+            <div id="loginStep1" class="login-step">
+                <div class="phone-box">
+                    <select><option>🇮🇳 IN</option></select>
+                    <span>+91</span>
+                    <input type="tel" id="loginPhoneInput" placeholder="Enter Phone Number" maxlength="10">
+                </div>
+                <div class="name-input-box">
+                    <input type="text" id="loginNameInput" placeholder="Your Name (Optional)">
+                </div>
+                <button class="continue" type="button" onclick="handleContinuePhone()">
+                    <span>Generate OTP</span> <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="loginStep2" class="login-step" style="display: none;">
+                <p class="otp-hint-text">Enter OTP sent to <strong id="displayOtpPhone">+91</strong></p>
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-box" id="otp1">
+                    <input type="text" maxlength="1" class="otp-box" id="otp2">
+                    <input type="text" maxlength="1" class="otp-box" id="otp3">
+                    <input type="text" maxlength="1" class="otp-box" id="otp4">
+                </div>
+                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Enter the exact OTP from your notification)</p>
+                <p class="resend-text" onclick="handleContinuePhone()">Resend OTP in <span id="otpCountdown">30s</span></p>
+                <button class="continue" type="button" onclick="verifyAndLogin()">
+                    <i class="bi bi-shield-check"></i> <span>Verify & Login</span>
+                </button>
+            </div>
+
+            <p class="terms">
+                By continuing, you agree to our<br>
+                <span>Terms of Service</span> & <span>Privacy Policy</span>
+            </p>
+        </div>
+
+        <div class="right">
+            <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
+            <img src="i/2.png" class="mobile" alt="Zepto App">
+            <h2>Order faster & easier<br>every time</h2>
+            <p>Scan to download the Zepto App</p>
+            <div class="store-badges">
+                <img src="i/1.png" class="store" alt="App Store & Play Store">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Location Modal -->
+<div id="locationModal" class="location-modal">
+    <div class="location-modal-header">
+        <h2><i class="bi bi-geo-alt-fill"></i> Enter Delivery Address</h2>
+        <i class="bi bi-x-lg close-loc" onclick="closeLocationModal()"></i>
+    </div>
+    <button type="button" id="gpsDetectBtn" class="gps-detect-btn" onclick="detectLocationGPS()">
+        <i class="bi bi-crosshair"></i> Use Current Location (GPS)
+    </button>
+    <div class="divider-with-text"><span>Or Enter Address Details</span></div>
+    <form class="address-form" onsubmit="saveAddressForm(event)">
+        <div class="form-group">
+            <label for="locAreaSelect">Area / Locality *</label>
+            <select id="locAreaSelect" class="form-select" required>
+                <option value="Indiranagar">Indiranagar, Bengaluru</option>
+                <option value="Koramangala">Koramangala, Bengaluru</option>
+                <option value="HSR Layout">HSR Layout, Bengaluru</option>
+                <option value="Whitefield">Whitefield, Bengaluru</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="locFlatInput">Flat / House / Building Name *</label>
+            <input type="text" id="locFlatInput" class="form-input" placeholder="e.g. Flat 402, Sunshine Heights" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="locStreetInput">Street / Landmark</label>
+                <input type="text" id="locStreetInput" class="form-input" placeholder="e.g. 100 Feet Road">
+            </div>
+            <div class="form-group">
+                <label for="locPincodeInput">Pincode</label>
+                <input type="text" id="locPincodeInput" class="form-input" placeholder="e.g. 560038" maxlength="6">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Save Address As</label>
+            <div class="address-tag-group">
+                <button type="button" class="tag-btn active" data-tag="Home" onclick="selectAddressTag('Home')">🏠 Home</button>
+                <button type="button" class="tag-btn" data-tag="Work" onclick="selectAddressTag('Work')">💼 Work</button>
+                <button type="button" class="tag-btn" data-tag="Other" onclick="selectAddressTag('Other')">📍 Other</button>
+            </div>
+        </div>
+        <button type="submit" class="save-address-btn">Save Address & Deliver Here</button>
+    </form>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cartDrawer" class="cart-drawer">
+    <div class="cart-drawer-header">
+        <h3><i class="bi bi-bag-check-fill" style="color:var(--brand-purple);"></i> My Cart <span id="drawerCartCount">(0 items)</span></h3>
+        <button class="close-cart-btn" onclick="closeCart()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cartDrawerBody" class="cart-items-body"></div>
+    <div id="cartDrawerFooter" class="cart-drawer-footer" style="display: none;">
+        <div class="cart-bill-row">
+            <span>Item Subtotal</span>
+            <span id="cartBillSubtotal">₹0</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Delivery Fee (10 mins)</span>
+            <span id="cartBillDelivery" style="color:var(--accent-green);font-weight:700;">FREE</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Handling Fee</span>
+            <span>₹5</span>
+        </div>
+        <div class="cart-bill-row total">
+            <span>To Pay</span>
+            <span id="cartBillTotal" style="color:var(--accent-pink);">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkoutCart()">Proceed to Checkout <i class="bi bi-arrow-right"></i></button>
+    </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <a href="index.html">
+            <img src="i/image.png" alt="ZEPTO Logo" class="logo">
+        </a>
+        <div class="delivery-box" onclick="openLocationModal()" title="Click to change delivery address">
+            <div class="flash-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="delivery-text">
+                <div class="time"><span>10 MINS</span> Delivery</div>
+                <div class="loc-address" id="currentLocationDisplay">
+                    <strong>🏠 Home</strong> - Indiranagar, Bengaluru
+                </div>
+            </div>
+            <i class="bi bi-chevron-down chevron"></i>
+        </div>
+    </div>
+
+    <div class="searchbox">
+        <i class="bi bi-search"></i>
+        <input type="text" id="analyticsSearchInput" placeholder="Search top products or categories..." class="search-input">
+        <button class="search-button" type="button" onclick="renderTopProductsTable()">Search</button>
+    </div>
+
+    <div class="header-right">
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <div id="userWidget" class="user-widget">
+            <button class="login-btn" onclick="openLogin()">
+                <i class="bi bi-person-circle"></i>
+                <span>Login</span>
+            </button>
+        </div>
+
+        <button class="cart-btn" onclick="openCart()">
+            <i class="bi bi-cart3"></i>
+            <span>Cart</span>
+            <span id="cartCountBadge" class="cart-count-badge">0</span>
+        </button>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="index.html"><i class="bi bi-bag-heart"></i> All</a></li>
+        <li><a href="cafe.html"><i class="bi bi-cup-hot"></i> Cafe</a></li>
+        <li><a href="home.html"><i class="bi bi-house-door"></i> Home</a></li>
+        <li><a href="toys.html"><i class="bi bi-controller"></i> Toys</a></li>
+        <li><a href="fresh.html"><i class="bi bi-apple"></i> Fresh</a></li>
+        <li><a href="electronics.html"><i class="bi bi-headphones"></i> Electronics</a></li>
+        <li><a href="mobiles.html"><i class="bi bi-phone"></i> Mobiles</a></li>
+        <li><a href="beauty.html"><i class="bi bi-stars"></i> Beauty</a></li>
+        <li><a href="fashion.html"><i class="bi bi-shirt"></i> Fashion</a></li>
+        <li><a href="orders.html"><i class="bi bi-receipt-cutoff"></i> Orders</a></li>
+        <li><a href="analytics.html" class="active"><i class="bi bi-bar-chart-line"></i> Analytics</a></li>
+    </ul>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="dash-page">
+    <div class="dash-hero">
+        <div>
+            <h1><i class="bi bi-bar-chart-line-fill" style="color:var(--brand-purple);"></i> Store Analytics Dashboard</h1>
+            <p>Live insights queried directly from MySQL views (<code>database/analytics.sql</code>) via FastAPI.</p>
+        </div>
+        <div class="dash-actions">
+            <span id="analyticsConnectionBadge" class="conn-badge">
+                <span class="conn-dot"></span> Checking API...
+            </span>
+            <button type="button" class="dash-btn" onclick="loadAnalyticsDashboard()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh Data
+            </button>
+            <a href="/docs#/Analytics" target="_blank" class="dash-btn primary" style="text-decoration:none;">
+                <i class="bi bi-code-slash"></i> API Docs
+            </a>
+        </div>
+    </div>
+
+    <div id="analyticsOfflineBox" style="display: none;"></div>
+
+    <div id="analyticsDashboardBody">
+        <!-- KPI Cards -->
+        <section class="kpi-grid kpi-grid-4">
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="bi bi-currency-rupee"></i></div>
+                <div>
+                    <div class="kpi-label">Total Revenue</div>
+                    <div class="kpi-value" id="kpiRevenue">₹0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="bi bi-receipt"></i></div>
+                <div>
+                    <div class="kpi-label">Total Orders</div>
+                    <div class="kpi-value" id="kpiOrders">0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon pink"><i class="bi bi-graph-up-arrow"></i></div>
+                <div>
+                    <div class="kpi-label">Avg Order Value</div>
+                    <div class="kpi-value" id="kpiAov">₹0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon amber"><i class="bi bi-box-seam"></i></div>
+                <div>
+                    <div class="kpi-label">Units Sold</div>
+                    <div class="kpi-value" id="kpiUnits">0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="kpi-label">Customers</div>
+                    <div class="kpi-value" id="kpiUsers">0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+                <div>
+                    <div class="kpi-label">Active Products</div>
+                    <div class="kpi-value" id="kpiProducts">0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon amber"><i class="bi bi-geo-alt-fill"></i></div>
+                <div>
+                    <div class="kpi-label">Service Areas</div>
+                    <div class="kpi-value" id="kpiAreas">0</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon pink"><i class="bi bi-x-octagon-fill"></i></div>
+                <div>
+                    <div class="kpi-label">Cancelled Orders</div>
+                    <div class="kpi-value" id="kpiCancelled">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="dash-grid-2">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="bi bi-calendar3"></i> Daily Revenue Trend</h2>
+                        <span class="panel-sub">Source: <code>v_revenue_daily</code></span>
+                    </div>
+                    <select id="revenueDaysSelect" class="panel-select" onchange="loadDailyRevenue()">
+                        <option value="7">Last 7 days</option>
+                        <option value="30" selected>Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+                <div id="dailyRevenueChart" class="bar-chart-wrap">
+                    <div class="chart-empty">Loading daily revenue...</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="bi bi-pie-chart-fill"></i> Category Breakdown</h2>
+                        <span class="panel-sub">Source: <code>v_category_breakdown</code></span>
+                    </div>
+                </div>
+                <div id="categoryBreakdownList" class="progress-list">
+                    <div class="chart-empty">Loading categories...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tables Row -->
+        <section class="dash-grid-2">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="bi bi-trophy-fill" style="color:#f59e0b;"></i> Top Selling Products</h2>
+                        <span class="panel-sub">Source: <code>v_top_products</code></span>
+                    </div>
+                    <select id="topLimitSelect" class="panel-select" onchange="loadTopProducts()">
+                        <option value="5">Top 5</option>
+                        <option value="10" selected>Top 10</option>
+                        <option value="20">Top 20</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th class="num">Units</th>
+                                <th class="num">Revenue</th>
+                                <th class="num">Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topProductsBody">
+                            <tr><td colspan="6" class="table-empty">Loading products...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2><i class="bi bi-geo-alt-fill" style="color:var(--accent-pink);"></i> Demand by Delivery Area</h2>
+                        <span class="panel-sub">Source: <code>v_area_demand</code></span>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Area</th>
+                                <th class="num">Orders</th>
+                                <th class="num">Customers</th>
+                                <th class="num">Avg Order</th>
+                                <th class="num">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="areaDemandBody">
+                            <tr><td colspan="5" class="table-empty">Loading area demand...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-col">
+            <img src="i/image.png" alt="Zepto" class="logo" style="margin-bottom: 12px;">
+            <p style="font-size: 13px; max-width: 280px;">Real-time grocery commerce analytics powered by MySQL views and FastAPI.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Storefront</h4>
+            <ul>
+                <li><a href="index.html">All Essentials</a></li>
+                <li><a href="fresh.html">Fresh Produce</a></li>
+                <li><a href="cafe.html">Cafe & Snacks</a></li>
+                <li><a href="home.html">Home & Laundry</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Account & Insights</h4>
+            <ul>
+                <li><a href="orders.html">Order History</a></li>
+                <li><a href="analytics.html">Analytics Dashboard</a></li>
+                <li><a href="/docs" target="_blank">FastAPI Swagger Docs</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>SQL Views Used</h4>
+            <ul>
+                <li><code>v_analytics_summary</code></li>
+                <li><code>v_revenue_daily</code></li>
+                <li><code>v_top_products</code></li>
+                <li><code>v_category_breakdown</code></li>
+                <li><code>v_area_demand</code></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>Zepto Clone • MySQL + FastAPI Analytics</span>
+        <span>Built for learning & demonstration</span>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+    let cachedTopProducts = [];
+
+    function fmtCurrency(val) {
+        const num = Number(val || 0);
+        return "₹" + num.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function fmtDateShort(raw) {
+        if (!raw) return "-";
+        const dt = new Date(raw + "T00:00:00");
+        if (isNaN(dt.getTime())) return String(raw);
+        return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+    }
+
+    function setAnalyticsBadge(online, text) {
+        const badge = document.getElementById("analyticsConnectionBadge");
+        if (!badge) return;
+        badge.className = "conn-badge " + (online ? "online" : "offline");
+        badge.innerHTML = `<span class="conn-dot"></span> ${text}`;
+    }
+
+    function showAnalyticsOffline(msg) {
+        document.getElementById("analyticsDashboardBody").style.display = "none";
+        const box = document.getElementById("analyticsOfflineBox");
+        box.style.display = "block";
+        box.innerHTML = `
+            <div class="dash-empty-card">
+                <i class="bi bi-database-x" style="color:var(--accent-pink);"></i>
+                <h3>Analytics Unavailable — Backend / MySQL Offline</h3>
+                <p>${msg || "Start FastAPI and initialize the MySQL database to view live SQL analytics."}</p>
+                <div class="setup-code-box">
+                    <code>pip install -r backend/requirements.txt</code><br>
+                    <code>copy backend\\.env.example backend\\.env</code><br>
+                    <code>python scripts/init_db.py</code><br>
+                    <code>uvicorn backend.main:app --reload</code>
+                </div>
+                <button type="button" class="dash-btn primary" onclick="loadAnalyticsDashboard()">
+                    <i class="bi bi-arrow-clockwise"></i> Retry Connection
+                </button>
+            </div>
+        `;
+    }
+
+    async function loadAnalyticsDashboard() {
+        try {
+            const health = await apiRequest("/api/health");
+            if (!health || !health.db_connected) {
+                setAnalyticsBadge(false, "MySQL Disconnected");
+                showAnalyticsOffline(health && health.db_error ? health.db_error : "Could not connect to MySQL.");
+                return;
+            }
+            setAnalyticsBadge(true, "MySQL Connected");
+        } catch (_err) {
+            setAnalyticsBadge(false, "API Offline");
+            showAnalyticsOffline("Cannot reach FastAPI at " + API_BASE);
+            return;
+        }
+
+        document.getElementById("analyticsOfflineBox").style.display = "none";
+        document.getElementById("analyticsDashboardBody").style.display = "block";
+
+        try {
+            const summary = await apiRequest("/api/analytics/summary");
+            document.getElementById("kpiRevenue").innerText = fmtCurrency(summary.total_revenue);
+            document.getElementById("kpiOrders").innerText = summary.total_orders ?? 0;
+            document.getElementById("kpiAov").innerText = fmtCurrency(summary.avg_order_value);
+            document.getElementById("kpiUnits").innerText = summary.total_units_sold ?? 0;
+            document.getElementById("kpiUsers").innerText = summary.total_users ?? 0;
+            document.getElementById("kpiProducts").innerText = summary.active_products ?? 0;
+            document.getElementById("kpiAreas").innerText = summary.serviceable_areas ?? 0;
+            document.getElementById("kpiCancelled").innerText = summary.cancelled_orders ?? 0;
+
+            await Promise.all([
+                loadDailyRevenue(),
+                loadCategoryBreakdown(),
+                loadTopProducts(),
+                loadAreaDemand(),
+            ]);
+        } catch (err) {
+            showAnalyticsOffline(err.message);
+        }
+    }
+
+    async function loadDailyRevenue() {
+        const days = document.getElementById("revenueDaysSelect")?.value || "30";
+        const wrap = document.getElementById("dailyRevenueChart");
+        try {
+            const rows = await apiRequest(`/api/analytics/revenue-daily?days=${days}`);
+            if (!Array.isArray(rows) || rows.length === 0) {
+                wrap.innerHTML = `<div class="chart-empty">No completed orders in this period yet.</div>`;
+                return;
+            }
+            // Show chronological left -> right
+            const ordered = [...rows].reverse();
+            const maxRev = Math.max(...ordered.map((r) => Number(r.total_revenue || 0)), 1);
+
+            wrap.innerHTML = `
+                <div class="bar-chart">
+                    ${ordered
+                        .map((r) => {
+                            const rev = Number(r.total_revenue || 0);
+                            const pct = Math.max((rev / maxRev) * 100, 6);
+                            return `
+                            <div class="bar-col" title="${fmtDateShort(r.order_date)} • ${r.order_count} order(s) • ${fmtCurrency(rev)}">
+                                <div class="bar-val">${fmtCurrency(rev)}</div>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="height:${pct}%;"></div>
+                                </div>
+                                <div class="bar-label">${fmtDateShort(r.order_date)}</div>
+                                <div class="bar-sub">${r.order_count} ord</div>
+                            </div>`;
+                        })
+                        .join("")}
+                </div>
+            `;
+        } catch (err) {
+            wrap.innerHTML = `<div class="chart-empty">${err.message}</div>`;
+        }
+    }
+
+    async function loadCategoryBreakdown() {
+        const wrap = document.getElementById("categoryBreakdownList");
+        try {
+            const rows = await apiRequest("/api/analytics/category-breakdown");
+            if (!Array.isArray(rows) || rows.length === 0) {
+                wrap.innerHTML = `<div class="chart-empty">No category data available.</div>`;
+                return;
+            }
+            wrap.innerHTML = rows
+                .map((c) => {
+                    const share = Number(c.revenue_share_pct || 0);
+                    return `
+                    <div class="progress-item">
+                        <div class="progress-top">
+                            <span class="progress-name">${c.category_name} <small>(${c.product_count} items)</small></span>
+                            <span class="progress-metric"><strong>${fmtCurrency(c.total_revenue)}</strong> • ${share.toFixed(1)}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:${Math.min(Math.max(share, share > 0 ? 4 : 0), 100)}%;"></div>
+                        </div>
+                        <div class="progress-sub">${c.units_sold || 0} unit(s) sold</div>
+                    </div>`;
+                })
+                .join("");
+        } catch (err) {
+            wrap.innerHTML = `<div class="chart-empty">${err.message}</div>`;
+        }
+    }
+
+    async function loadTopProducts() {
+        const limit = document.getElementById("topLimitSelect")?.value || "10";
+        try {
+            cachedTopProducts = await apiRequest(`/api/analytics/top-products?limit=${limit}`);
+            renderTopProductsTable();
+        } catch (err) {
+            document.getElementById("topProductsBody").innerHTML =
+                `<tr><td colspan="6" class="table-empty">${err.message}</td></tr>`;
+        }
+    }
+
+    function renderTopProductsTable() {
+        const q = (document.getElementById("analyticsSearchInput")?.value || "").toLowerCase().trim();
+        const tbody = document.getElementById("topProductsBody");
+        const rows = (cachedTopProducts || []).filter((p) => {
+            if (!q) return true;
+            return (
+                (p.product_name || "").toLowerCase().includes(q) ||
+                (p.category_name || "").toLowerCase().includes(q) ||
+                (p.section_title || "").toLowerCase().includes(q)
+            );
+        });
+
+        if (!rows.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="table-empty">No matching products found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = rows
+            .map(
+                (p, idx) => `
+            <tr>
+                <td><span class="rank-pill">${idx + 1}</span></td>
+                <td>
+                    <div class="tbl-prod-name">${p.product_name}</div>
+                    <div class="tbl-prod-sub">${p.unit || ""} • ${p.section_title || ""}</div>
+                </td>
+                <td><span class="cat-chip">${p.category_name}</span></td>
+                <td class="num">${p.units_sold || 0}</td>
+                <td class="num"><strong>${fmtCurrency(p.total_revenue)}</strong></td>
+                <td class="num">${p.current_stock ?? 0}</td>
+            </tr>
+        `
+            )
+            .join("");
+    }
+
+    async function loadAreaDemand() {
+        const tbody = document.getElementById("areaDemandBody");
+        try {
+            const rows = await apiRequest("/api/analytics/area-demand");
+            if (!Array.isArray(rows) || rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="table-empty">No area demand data yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows
+                .map(
+                    (a) => `
+                <tr>
+                    <td><strong><i class="bi bi-geo-alt" style="color:var(--brand-purple);"></i> ${a.area_name}</strong></td>
+                    <td class="num">${a.order_count}</td>
+                    <td class="num">${a.unique_customers}</td>
+                    <td class="num">${fmtCurrency(a.avg_order_value)}</td>
+                    <td class="num"><strong>${fmtCurrency(a.total_revenue)}</strong></td>
+                </tr>
+            `
+                )
+                .join("");
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="5" class="table-empty">${err.message}</td></tr>`;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const input = document.getElementById("analyticsSearchInput");
+        if (input) {
+            input.addEventListener("input", () => renderTopProductsTable());
+        }
+        setTimeout(loadAnalyticsDashboard, 200);
+    });
+</script>
+</body>
+</html>

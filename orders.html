@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEPTO - My Order History</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        if (localStorage.getItem("zepto_theme") === "dark") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay"></div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="login-modal">
+    <div class="popup">
+        <div class="left">
+            <img src="i/image.png" class="logo" alt="Zepto">
+            <h1>Everyday Low Prices<br>in 10 minutes</h1>
+            <p class="subtitle">Quick commerce at lightning speed</p>
+
+            <div id="loginStep1" class="login-step">
+                <div class="phone-box">
+                    <select><option>🇮🇳 IN</option></select>
+                    <span>+91</span>
+                    <input type="tel" id="loginPhoneInput" placeholder="Enter Phone Number" maxlength="10">
+                </div>
+                <div class="name-input-box">
+                    <input type="text" id="loginNameInput" placeholder="Your Name (Optional)">
+                </div>
+                <button class="continue" type="button" onclick="handleContinuePhone()">
+                    <span>Generate OTP</span> <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div id="loginStep2" class="login-step" style="display: none;">
+                <p class="otp-hint-text">Enter OTP sent to <strong id="displayOtpPhone">+91</strong></p>
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" class="otp-box" id="otp1">
+                    <input type="text" maxlength="1" class="otp-box" id="otp2">
+                    <input type="text" maxlength="1" class="otp-box" id="otp3">
+                    <input type="text" maxlength="1" class="otp-box" id="otp4">
+                </div>
+                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Enter the exact OTP from your notification)</p>
+                <p class="resend-text" onclick="handleContinuePhone()">Resend OTP in <span id="otpCountdown">30s</span></p>
+                <button class="continue" type="button" onclick="verifyAndLogin()">
+                    <i class="bi bi-shield-check"></i> <span>Verify & Login</span>
+                </button>
+            </div>
+
+            <p class="terms">
+                By continuing, you agree to our<br>
+                <span>Terms of Service</span> & <span>Privacy Policy</span>
+            </p>
+        </div>
+
+        <div class="right">
+            <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
+            <img src="i/2.png" class="mobile" alt="Zepto App">
+            <h2>Order faster & easier<br>every time</h2>
+            <p>Scan to download the Zepto App</p>
+            <div class="store-badges">
+                <img src="i/1.png" class="store" alt="App Store & Play Store">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Location Modal -->
+<div id="locationModal" class="location-modal">
+    <div class="location-modal-header">
+        <h2><i class="bi bi-geo-alt-fill"></i> Enter Delivery Address</h2>
+        <i class="bi bi-x-lg close-loc" onclick="closeLocationModal()"></i>
+    </div>
+    <button type="button" id="gpsDetectBtn" class="gps-detect-btn" onclick="detectLocationGPS()">
+        <i class="bi bi-crosshair"></i> Use Current Location (GPS)
+    </button>
+    <div class="divider-with-text"><span>Or Enter Address Details</span></div>
+    <form class="address-form" onsubmit="saveAddressForm(event)">
+        <div class="form-group">
+            <label for="locAreaSelect">Area / Locality *</label>
+            <select id="locAreaSelect" class="form-select" required>
+                <option value="Indiranagar">Indiranagar, Bengaluru</option>
+                <option value="Koramangala">Koramangala, Bengaluru</option>
+                <option value="HSR Layout">HSR Layout, Bengaluru</option>
+                <option value="Whitefield">Whitefield, Bengaluru</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="locFlatInput">Flat / House / Building Name *</label>
+            <input type="text" id="locFlatInput" class="form-input" placeholder="e.g. Flat 402, Sunshine Heights" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="locStreetInput">Street / Landmark</label>
+                <input type="text" id="locStreetInput" class="form-input" placeholder="e.g. 100 Feet Road">
+            </div>
+            <div class="form-group">
+                <label for="locPincodeInput">Pincode</label>
+                <input type="text" id="locPincodeInput" class="form-input" placeholder="e.g. 560038" maxlength="6">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Save Address As</label>
+            <div class="address-tag-group">
+                <button type="button" class="tag-btn active" data-tag="Home" onclick="selectAddressTag('Home')">🏠 Home</button>
+                <button type="button" class="tag-btn" data-tag="Work" onclick="selectAddressTag('Work')">💼 Work</button>
+                <button type="button" class="tag-btn" data-tag="Other" onclick="selectAddressTag('Other')">📍 Other</button>
+            </div>
+        </div>
+        <button type="submit" class="save-address-btn">Save Address & Deliver Here</button>
+    </form>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cartDrawer" class="cart-drawer">
+    <div class="cart-drawer-header">
+        <h3><i class="bi bi-bag-check-fill" style="color:var(--brand-purple);"></i> My Cart <span id="drawerCartCount">(0 items)</span></h3>
+        <button class="close-cart-btn" onclick="closeCart()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cartDrawerBody" class="cart-items-body"></div>
+    <div id="cartDrawerFooter" class="cart-drawer-footer" style="display: none;">
+        <div class="cart-bill-row">
+            <span>Item Subtotal</span>
+            <span id="cartBillSubtotal">₹0</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Delivery Fee (10 mins)</span>
+            <span id="cartBillDelivery" style="color:var(--accent-green);font-weight:700;">FREE</span>
+        </div>
+        <div class="cart-bill-row">
+            <span>Handling Fee</span>
+            <span>₹5</span>
+        </div>
+        <div class="cart-bill-row total">
+            <span>To Pay</span>
+            <span id="cartBillTotal" style="color:var(--accent-pink);">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkoutCart()">Proceed to Checkout <i class="bi bi-arrow-right"></i></button>
+    </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <a href="index.html">
+            <img src="i/image.png" alt="ZEPTO Logo" class="logo">
+        </a>
+        <div class="delivery-box" onclick="openLocationModal()" title="Click to change delivery address">
+            <div class="flash-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <div class="delivery-text">
+                <div class="time"><span>10 MINS</span> Delivery</div>
+                <div class="loc-address" id="currentLocationDisplay">
+                    <strong>🏠 Home</strong> - Indiranagar, Bengaluru
+                </div>
+            </div>
+            <i class="bi bi-chevron-down chevron"></i>
+        </div>
+    </div>
+
+    <div class="searchbox">
+        <i class="bi bi-search"></i>
+        <input type="text" id="orderSearchInput" placeholder="Filter orders by order ID, area, or status..." class="search-input">
+        <button class="search-button" type="button" onclick="applyOrderFilters()">Filter</button>
+    </div>
+
+    <div class="header-right">
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <div id="userWidget" class="user-widget">
+            <button class="login-btn" onclick="openLogin()">
+                <i class="bi bi-person-circle"></i>
+                <span>Login</span>
+            </button>
+        </div>
+
+        <button class="cart-btn" onclick="openCart()">
+            <i class="bi bi-cart3"></i>
+            <span>Cart</span>
+            <span id="cartCountBadge" class="cart-count-badge">0</span>
+        </button>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+    <ul class="nav-links">
+        <li><a href="index.html"><i class="bi bi-bag-heart"></i> All</a></li>
+        <li><a href="cafe.html"><i class="bi bi-cup-hot"></i> Cafe</a></li>
+        <li><a href="home.html"><i class="bi bi-house-door"></i> Home</a></li>
+        <li><a href="toys.html"><i class="bi bi-controller"></i> Toys</a></li>
+        <li><a href="fresh.html"><i class="bi bi-apple"></i> Fresh</a></li>
+        <li><a href="electronics.html"><i class="bi bi-headphones"></i> Electronics</a></li>
+        <li><a href="mobiles.html"><i class="bi bi-phone"></i> Mobiles</a></li>
+        <li><a href="beauty.html"><i class="bi bi-stars"></i> Beauty</a></li>
+        <li><a href="fashion.html"><i class="bi bi-shirt"></i> Fashion</a></li>
+        <li><a href="orders.html" class="active"><i class="bi bi-receipt-cutoff"></i> Orders</a></li>
+        <li><a href="analytics.html"><i class="bi bi-bar-chart-line"></i> Analytics</a></li>
+    </ul>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="dash-page">
+    <div class="dash-hero">
+        <div>
+            <h1><i class="bi bi-receipt-cutoff" style="color:var(--brand-purple);"></i> My Order History</h1>
+            <p id="ordersSubtitle">View past orders, inspect itemized receipts, reorder essentials, or cancel placed orders.</p>
+        </div>
+        <div class="dash-actions">
+            <span id="ordersConnectionBadge" class="conn-badge">
+                <span class="conn-dot"></span> Checking API...
+            </span>
+            <button type="button" class="dash-btn" onclick="loadOrdersPage()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Strip -->
+    <div id="ordersSummaryStrip" class="kpi-grid" style="display: none;">
+        <div class="kpi-card">
+            <div class="kpi-icon purple"><i class="bi bi-bag-check-fill"></i></div>
+            <div>
+                <div class="kpi-label">Total Orders</div>
+                <div class="kpi-value" id="statMyOrders">0</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon green"><i class="bi bi-currency-rupee"></i></div>
+            <div>
+                <div class="kpi-label">Total Spent</div>
+                <div class="kpi-value" id="statMySpent">₹0</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon pink"><i class="bi bi-box-seam-fill"></i></div>
+            <div>
+                <div class="kpi-label">Items Ordered</div>
+                <div class="kpi-value" id="statMyItems">0</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon amber"><i class="bi bi-truck"></i></div>
+            <div>
+                <div class="kpi-label">Active Orders</div>
+                <div class="kpi-value" id="statMyActive">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div id="orderStatusFilters" class="filter-bar" style="display: none;">
+        <button type="button" class="filter-pill active" data-status="all" onclick="setOrderStatusFilter('all')">All</button>
+        <button type="button" class="filter-pill" data-status="placed" onclick="setOrderStatusFilter('placed')">Placed</button>
+        <button type="button" class="filter-pill" data-status="packed" onclick="setOrderStatusFilter('packed')">Packed</button>
+        <button type="button" class="filter-pill" data-status="out_for_delivery" onclick="setOrderStatusFilter('out_for_delivery')">Out for Delivery</button>
+        <button type="button" class="filter-pill" data-status="delivered" onclick="setOrderStatusFilter('delivered')">Delivered</button>
+        <button type="button" class="filter-pill" data-status="cancelled" onclick="setOrderStatusFilter('cancelled')">Cancelled</button>
+    </div>
+
+    <!-- Orders Container -->
+    <section id="ordersContent" class="orders-list">
+        <div class="dash-empty-card">
+            <i class="bi bi-hourglass-split"></i>
+            <h3>Loading your orders...</h3>
+            <p>Connecting to the FastAPI + MySQL backend.</p>
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-col">
+            <img src="i/image.png" alt="Zepto" class="logo" style="margin-bottom: 12px;">
+            <p style="font-size: 13px; max-width: 280px;">Fast groceries and everyday essentials delivered in 10 minutes, powered by FastAPI and MySQL.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Shop</h4>
+            <ul>
+                <li><a href="index.html">All Essentials</a></li>
+                <li><a href="fresh.html">Fresh Produce</a></li>
+                <li><a href="cafe.html">Cafe & Snacks</a></li>
+                <li><a href="electronics.html">Electronics</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Account & Insights</h4>
+            <ul>
+                <li><a href="orders.html">Order History</a></li>
+                <li><a href="analytics.html">Analytics Dashboard</a></li>
+                <li><a href="/docs" target="_blank">FastAPI Swagger Docs</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Demo Accounts</h4>
+            <ul>
+                <li style="font-size: 12.5px;">Phone: <strong>9876543210</strong> (Generated OTP)</li>
+                <li style="font-size: 12.5px;">Phone: <strong>9876501234</strong> (Generated OTP)</li>
+                <li style="font-size: 12.5px;">Phone: <strong>9900112233</strong> (Generated OTP)</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>Zepto Clone • MySQL + FastAPI Backend</span>
+        <span>Built for learning & demonstration</span>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+    let allOrders = [];
+    let orderDetailsCache = {};
+    let activeStatusFilter = "all";
+
+    function formatCurrency(val) {
+        const num = Number(val || 0);
+        return "₹" + num.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function formatOrderDate(raw) {
+        if (!raw) return "-";
+        const dt = new Date(raw);
+        if (isNaN(dt.getTime())) return String(raw);
+        return dt.toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+    }
+
+    function formatStatusLabel(status) {
+        const map = {
+            placed: "Placed",
+            packed: "Packed",
+            out_for_delivery: "Out for Delivery",
+            delivered: "Delivered",
+            cancelled: "Cancelled",
+        };
+        return map[status] || status;
+    }
+
+    function setConnectionBadge(online, text) {
+        const badge = document.getElementById("ordersConnectionBadge");
+        if (!badge) return;
+        badge.className = "conn-badge " + (online ? "online" : "offline");
+        badge.innerHTML = `<span class="conn-dot"></span> ${text}`;
+    }
+
+    function renderOfflineState(errMsg) {
+        document.getElementById("ordersSummaryStrip").style.display = "none";
+        document.getElementById("orderStatusFilters").style.display = "none";
+        document.getElementById("ordersContent").innerHTML = `
+            <div class="dash-empty-card">
+                <i class="bi bi-database-x" style="color:var(--accent-pink);"></i>
+                <h3>Backend or MySQL Offline</h3>
+                <p>${errMsg || "Start the FastAPI server and initialize MySQL to load live customer orders."}</p>
+                <div class="setup-code-box">
+                    <code>python scripts/init_db.py</code><br>
+                    <code>uvicorn backend.main:app --reload</code>
+                </div>
+                <button type="button" class="dash-btn primary" onclick="loadOrdersPage()">
+                    <i class="bi bi-arrow-clockwise"></i> Retry Connection
+                </button>
+            </div>
+        `;
+    }
+
+    function renderLoggedOutState() {
+        document.getElementById("ordersSummaryStrip").style.display = "none";
+        document.getElementById("orderStatusFilters").style.display = "none";
+        document.getElementById("ordersSubtitle").innerText =
+            "Sign in with your phone number and OTP to view your personal order history.";
+        document.getElementById("ordersContent").innerHTML = `
+            <div class="dash-empty-card">
+                <i class="bi bi-person-lock" style="color:var(--brand-purple);"></i>
+                <h3>Log in to View Your Orders</h3>
+                <p>Try a seeded demo customer phone number: <strong>9876543210</strong>, <strong>9876501234</strong>, or <strong>9900112233</strong>, then enter the exact OTP from your notification.</p>
+                <button type="button" class="dash-btn primary" onclick="openLogin()">
+                    <i class="bi bi-person-circle"></i> Login with Phone & OTP
+                </button>
+            </div>
+        `;
+    }
+
+    async function loadOrdersPage() {
+        try {
+            const health = await apiRequest("/api/health");
+            if (!health || !health.db_connected) {
+                setConnectionBadge(false, "MySQL Disconnected");
+                renderOfflineState(health && health.db_error ? health.db_error : "MySQL is not reachable.");
+                return;
+            }
+            setConnectionBadge(true, "MySQL Connected");
+        } catch (_err) {
+            setConnectionBadge(false, "API Offline");
+            renderOfflineState("Cannot reach FastAPI at " + API_BASE);
+            return;
+        }
+
+        if (!currentToken) {
+            renderLoggedOutState();
+            return;
+        }
+
+        try {
+            const orders = await apiRequest("/api/orders");
+            allOrders = Array.isArray(orders) ? orders : [];
+            orderDetailsCache = {};
+            const userLabel = currentUser && currentUser.name ? `${currentUser.name} (+91 ${currentUser.phone})` : "your account";
+            document.getElementById("ordersSubtitle").innerText = `Showing order history for ${userLabel}.`;
+            updateOrderSummary();
+            document.getElementById("ordersSummaryStrip").style.display = "grid";
+            document.getElementById("orderStatusFilters").style.display = "flex";
+            applyOrderFilters();
+        } catch (err) {
+            if (err.status === 401) {
+                clearLocalSession();
+                renderLoggedOutState();
+            } else {
+                renderOfflineState(err.message);
+            }
+        }
+    }
+
+    function updateOrderSummary() {
+        const nonCancelled = allOrders.filter((o) => o.status !== "cancelled");
+        const totalSpent = nonCancelled.reduce((sum, o) => sum + Number(o.grand_total || 0), 0);
+        const totalItems = allOrders.reduce((sum, o) => sum + Number(o.item_count || 0), 0);
+        const activeCount = allOrders.filter((o) =>
+            ["placed", "packed", "out_for_delivery"].includes(o.status)
+        ).length;
+
+        document.getElementById("statMyOrders").innerText = allOrders.length;
+        document.getElementById("statMySpent").innerText = formatCurrency(totalSpent);
+        document.getElementById("statMyItems").innerText = totalItems;
+        document.getElementById("statMyActive").innerText = activeCount;
+    }
+
+    function setOrderStatusFilter(status) {
+        activeStatusFilter = status;
+        document.querySelectorAll("#orderStatusFilters .filter-pill").forEach((btn) => {
+            btn.classList.toggle("active", btn.getAttribute("data-status") === status);
+        });
+        applyOrderFilters();
+    }
+
+    function applyOrderFilters() {
+        const q = (document.getElementById("orderSearchInput")?.value || "").toLowerCase().trim();
+        const filtered = allOrders.filter((o) => {
+            if (activeStatusFilter !== "all" && o.status !== activeStatusFilter) return false;
+            if (!q) return true;
+            return (
+                (o.order_number || "").toLowerCase().includes(q) ||
+                (o.delivery_area_name || "").toLowerCase().includes(q) ||
+                (o.delivery_address_snapshot || "").toLowerCase().includes(q) ||
+                (o.status || "").toLowerCase().includes(q)
+            );
+        });
+
+        renderOrdersList(filtered);
+    }
+
+    function renderOrdersList(orders) {
+        const container = document.getElementById("ordersContent");
+        if (!orders.length) {
+            container.innerHTML = `
+                <div class="dash-empty-card">
+                    <i class="bi bi-bag-x"></i>
+                    <h3>No orders found</h3>
+                    <p>${allOrders.length ? "Try clearing your status or search filter." : "Start shopping to place your first 10-minute delivery order!"}</p>
+                    <a href="index.html" class="dash-btn primary" style="text-decoration:none;">
+                        <i class="bi bi-bag-heart"></i> Browse Products
+                    </a>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = orders
+            .map(
+                (o) => `
+            <article class="order-card" id="order-card-${o.id}">
+                <div class="order-card-header">
+                    <div>
+                        <div class="order-title-row">
+                            <span class="order-number">${o.order_number}</span>
+                            <span class="status-badge status-${o.status}">${formatStatusLabel(o.status)}</span>
+                        </div>
+                        <div class="order-meta">
+                            <span><i class="bi bi-clock"></i> ${formatOrderDate(o.created_at)}</span>
+                            <span><i class="bi bi-geo-alt"></i> ${o.delivery_area_name || "Bengaluru"}</span>
+                            <span><i class="bi bi-credit-card"></i> ${(o.payment_method || "cod").toUpperCase()}</span>
+                            <span><i class="bi bi-box-seam"></i> ${o.item_count || 0} item(s)</span>
+                        </div>
+                    </div>
+                    <div class="order-total-box">
+                        <div class="order-total-label">Total Paid</div>
+                        <div class="order-total-value">${formatCurrency(o.grand_total)}</div>
+                    </div>
+                </div>
+
+                <div class="order-address-line">
+                    <i class="bi bi-house-door"></i> ${o.delivery_address_snapshot || "-"}
+                </div>
+
+                <div class="order-card-actions">
+                    <button type="button" class="dash-btn" onclick="toggleOrderDetails(${o.id})">
+                        <i class="bi bi-list-ul"></i> <span id="toggle-label-${o.id}">View Items</span>
+                    </button>
+                    <button type="button" class="dash-btn" onclick="reorderOrder(${o.id})">
+                        <i class="bi bi-arrow-repeat"></i> Reorder
+                    </button>
+                    ${
+                        o.status === "placed"
+                            ? `<button type="button" class="dash-btn danger" onclick="cancelOrder(${o.id})">
+                                   <i class="bi bi-x-circle"></i> Cancel Order
+                               </button>`
+                            : ""
+                    }
+                </div>
+
+                <div class="order-items-panel" id="order-details-${o.id}" style="display: none;"></div>
+            </article>
+        `
+            )
+            .join("");
+    }
+
+    async function fetchOrderDetail(orderId) {
+        if (orderDetailsCache[orderId]) return orderDetailsCache[orderId];
+        const detail = await apiRequest(`/api/orders/${orderId}`);
+        orderDetailsCache[orderId] = detail;
+        return detail;
+    }
+
+    async function toggleOrderDetails(orderId) {
+        const panel = document.getElementById(`order-details-${orderId}`);
+        const label = document.getElementById(`toggle-label-${orderId}`);
+        if (!panel) return;
+
+        if (panel.style.display === "block") {
+            panel.style.display = "none";
+            if (label) label.innerText = "View Items";
+            return;
+        }
+
+        panel.style.display = "block";
+        if (label) label.innerText = "Hide Items";
+        panel.innerHTML = `<div style="padding:12px 0; color:var(--text-muted); font-size:13px;">Loading items...</div>`;
+
+        try {
+            const detail = await fetchOrderDetail(orderId);
+            const itemsHtml = (detail.items || [])
+                .map(
+                    (it) => `
+                <div class="order-item-row">
+                    <img src="${it.image_url || "i/1.png"}" alt="${it.name}" class="order-item-thumb">
+                    <div class="order-item-info">
+                        <div class="order-item-name">${it.name}</div>
+                        <div class="order-item-sub">${it.unit || ""} • ${formatCurrency(it.unit_price)} × ${it.quantity}</div>
+                    </div>
+                    <div class="order-item-price">${formatCurrency(it.line_total)}</div>
+                </div>
+            `
+                )
+                .join("");
+
+            panel.innerHTML = `
+                <div class="order-items-list">${itemsHtml || "<p>No line items found.</p>"}</div>
+                <div class="order-bill-breakdown">
+                    <div><span>Items Subtotal</span><span>${formatCurrency(detail.subtotal)}</span></div>
+                    <div><span>Delivery Fee</span><span>${Number(detail.delivery_fee) === 0 ? '<strong style="color:var(--accent-green);">FREE</strong>' : formatCurrency(detail.delivery_fee)}</span></div>
+                    <div><span>Handling Fee</span><span>${formatCurrency(detail.handling_fee)}</span></div>
+                    <div class="grand"><span>Grand Total</span><span>${formatCurrency(detail.grand_total)}</span></div>
+                </div>
+            `;
+        } catch (err) {
+            panel.innerHTML = `<p style="color:var(--accent-pink); font-size:13px;">${err.message}</p>`;
+        }
+    }
+
+    async function reorderOrder(orderId) {
+        try {
+            const detail = await fetchOrderDetail(orderId);
+            let added = 0;
+            for (const it of detail.items || []) {
+                const qty = Math.max(1, Number(it.quantity || 1));
+                if (backendOnline && currentToken && it.product_id) {
+                    const serverCart = await apiRequest("/api/cart/items", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            product_id: it.product_id,
+                            product_slug: slugify(it.name),
+                            product_name: it.name,
+                            quantity: qty,
+                        }),
+                    });
+                    applyServerCart(serverCart);
+                } else {
+                    for (let i = 0; i < qty; i++) {
+                        await addToCart({
+                            id: it.product_id ? String(it.product_id) : it.name,
+                            product_id: it.product_id || null,
+                            slug: slugify(it.name),
+                            name: it.name,
+                            price: Number(it.unit_price),
+                            image: it.image_url || "i/1.png",
+                            unit: it.unit || "",
+                        });
+                    }
+                }
+                added += qty;
+            }
+            if (added > 0) {
+                openCart();
+                showToast(`Added ${added} item(s) from order to cart!`, "bi-bag-check-fill");
+            }
+        } catch (err) {
+            showToast(err.message || "Could not reorder items", "bi-exclamation-circle");
+        }
+    }
+
+    async function cancelOrder(orderId) {
+        if (!confirm("Cancel this order?")) return;
+        try {
+            await apiRequest(`/api/orders/${orderId}/status`, {
+                method: "PATCH",
+                body: JSON.stringify({ status: "cancelled" }),
+            });
+            showToast("Order cancelled", "bi-x-circle-fill");
+            await loadOrdersPage();
+        } catch (err) {
+            showToast(err.message || "Could not cancel order", "bi-exclamation-circle");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const input = document.getElementById("orderSearchInput");
+        if (input) {
+            input.addEventListener("input", () => applyOrderFilters());
+        }
+        // Delay slightly so bootstrapFromBackend finishes initializing token/health
+        setTimeout(loadOrdersPage, 250);
+    });
+
+    window.addEventListener("zepto:auth-changed", () => {
+        loadOrdersPage();
+    });
+</script>
+</body>
+</html>

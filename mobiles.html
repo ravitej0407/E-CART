@@ -35,7 +35,7 @@
                     <input type="text" id="loginNameInput" placeholder="Your Name (Optional)">
                 </div>
                 <button class="continue" type="button" onclick="handleContinuePhone()">
-                    <span>Continue</span> <i class="bi bi-arrow-right"></i>
+                    <span>Generate OTP</span> <i class="bi bi-arrow-right"></i>
                 </button>
             </div>
 
@@ -47,8 +47,8 @@
                     <input type="text" maxlength="1" class="otp-box" id="otp3">
                     <input type="text" maxlength="1" class="otp-box" id="otp4">
                 </div>
-                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Demo hint: sample code 1234 prefilled)</p>
-                <p class="resend-text" onclick="startOtpTimer()">Resend OTP in <span id="otpCountdown">30s</span></p>
+                <p class="otp-hint-text" style="font-size: 11.5px; opacity: 0.85;">(Enter the exact OTP from your notification)</p>
+                <p class="resend-text" onclick="handleContinuePhone()">Resend OTP in <span id="otpCountdown">30s</span></p>
                 <button class="continue" type="button" onclick="verifyAndLogin()">
                     <i class="bi bi-shield-check"></i> <span>Verify & Login</span>
                 </button>
