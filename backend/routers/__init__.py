@@ -1,1 +1,1 @@
-"""FastAPI route modules for the Zepto Clone backend."""
+"""FastAPI route modules for the eCart backend."""

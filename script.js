@@ -1,4 +1,4 @@
-// ================= ZEPTO APPLICATION SCRIPT (FASTAPI + MYSQL INTEGRATED) ================= //
+// ================= ECART APPLICATION SCRIPT (FASTAPI + MYSQL INTEGRATED) ================= //
 
 // Automatically use same-origin when served by FastAPI, or localhost:8000 when opened via file://
 const API_BASE =
@@ -86,7 +86,7 @@ async function bootstrapFromBackend() {
                     email: me.email,
                     loggedIn: true,
                 };
-                localStorage.setItem("zepto_user", JSON.stringify(currentUser));
+                localStorage.setItem("ecart_user", JSON.stringify(currentUser));
                 updateUserWidget();
                 await Promise.all([fetchServerAddresses(), fetchServerCart()]);
             } catch (authErr) {
@@ -148,7 +148,7 @@ function enrichCardsWithDbIds() {
 
 // ================= DARK MODE ================= //
 function initTheme() {
-    const savedTheme = localStorage.getItem("zepto_theme");
+    const savedTheme = localStorage.getItem("ecart_theme");
     const themeToggleBtn = document.getElementById("themeToggleBtn");
 
     if (savedTheme === "dark") {
@@ -174,14 +174,14 @@ function toggleTheme() {
     const themeToggleBtn = document.getElementById("themeToggleBtn");
 
     if (isDark) {
-        localStorage.setItem("zepto_theme", "dark");
+        localStorage.setItem("ecart_theme", "dark");
         if (themeToggleBtn) {
             themeToggleBtn.innerHTML = '<i class="bi bi-sun-fill" style="color: #f59e0b;"></i>';
             themeToggleBtn.title = "Switch to Light Mode";
         }
         showToast("Switched to Dark Mode", "bi-moon-stars-fill");
     } else {
-        localStorage.setItem("zepto_theme", "light");
+        localStorage.setItem("ecart_theme", "light");
         if (themeToggleBtn) {
             themeToggleBtn.innerHTML = '<i class="bi bi-moon-stars-fill"></i>';
             themeToggleBtn.title = "Switch to Dark Mode";
@@ -192,7 +192,7 @@ function toggleTheme() {
 
 // ================= LOCATION & ADDRESS MANAGEMENT ================= //
 function initAddress() {
-    const saved = localStorage.getItem("zepto_address");
+    const saved = localStorage.getItem("ecart_address");
     if (saved) {
         try {
             currentAddress = JSON.parse(saved);
@@ -228,7 +228,7 @@ async function fetchServerAddresses() {
                 city: addr.city,
                 pincode: addr.pincode,
             };
-            localStorage.setItem("zepto_address", JSON.stringify(currentAddress));
+            localStorage.setItem("ecart_address", JSON.stringify(currentAddress));
             updateLocationDisplay();
         }
     } catch (_e) {
@@ -331,7 +331,7 @@ async function saveAddressForm(e) {
         }
     }
 
-    localStorage.setItem("zepto_address", JSON.stringify(currentAddress));
+    localStorage.setItem("ecart_address", JSON.stringify(currentAddress));
     updateLocationDisplay();
     closeLocationModal();
     showToast(`Delivery location set to ${activeTag} (${area})!`, "bi-geo-alt-fill");
@@ -377,8 +377,8 @@ function detectLocationGPS() {
 
 // ================= LOGIN & USER PROFILE (OTP + SESSION TOKEN) ================= //
 function initUser() {
-    currentToken = localStorage.getItem("zepto_token");
-    const saved = localStorage.getItem("zepto_user");
+    currentToken = localStorage.getItem("ecart_token");
+    const saved = localStorage.getItem("ecart_user");
     if (saved) {
         try {
             currentUser = JSON.parse(saved);
@@ -392,10 +392,10 @@ function initUser() {
 function clearLocalSession() {
     currentUser = null;
     currentToken = null;
-    localStorage.removeItem("zepto_user");
-    localStorage.removeItem("zepto_token");
+    localStorage.removeItem("ecart_user");
+    localStorage.removeItem("ecart_token");
     updateUserWidget();
-    window.dispatchEvent(new CustomEvent("zepto:auth-changed", { detail: { user: null, token: null } }));
+    window.dispatchEvent(new CustomEvent("ecart:auth-changed", { detail: { user: null, token: null } }));
 }
 
 function updateUserWidget() {
@@ -524,10 +524,10 @@ async function sendOtpNotification(phone, code) {
                 permission = await Notification.requestPermission();
             }
             if (permission === "granted") {
-                const notif = new Notification("Zepto Verification OTP", {
+                const notif = new Notification("eCart Verification OTP", {
                     body: `Your OTP for +91 ${phone} is ${code}. Valid for 5 minutes.`,
-                    icon: "i/image.png",
-                    tag: "zepto-otp",
+                    icon: "i/ecart-logo.svg",
+                    tag: "ecart-otp",
                     renotify: true,
                 });
                 notif.onclick = () => {
@@ -634,7 +634,7 @@ function startOtpTimer() {
 
 async function verifyAndLogin() {
     const phone = document.getElementById("loginPhoneInput")?.value.replace(/\D/g, "") || "";
-    const name = document.getElementById("loginNameInput")?.value.trim() || "Zepto Shopper";
+    const name = document.getElementById("loginNameInput")?.value.trim() || "eCart Shopper";
     const otp = ["otp1", "otp2", "otp3", "otp4"]
         .map((id) => document.getElementById(id)?.value.trim() || "")
         .join("");
@@ -661,8 +661,8 @@ async function verifyAndLogin() {
                 email: resp.user.email,
                 loggedIn: true,
             };
-            localStorage.setItem("zepto_token", currentToken);
-            localStorage.setItem("zepto_user", JSON.stringify(currentUser));
+            localStorage.setItem("ecart_token", currentToken);
+            localStorage.setItem("ecart_user", JSON.stringify(currentUser));
 
             // Push any guest cart items into MySQL cart before fetching merged cart
             await syncGuestCartToServer();
@@ -682,13 +682,13 @@ async function verifyAndLogin() {
             return;
         }
         currentUser = { name, phone: phone || "9876543210", loggedIn: true };
-        localStorage.setItem("zepto_user", JSON.stringify(currentUser));
+        localStorage.setItem("ecart_user", JSON.stringify(currentUser));
     }
 
     generatedOtp = null;
     updateUserWidget();
     closeLogin();
-    window.dispatchEvent(new CustomEvent("zepto:auth-changed", { detail: { user: currentUser, token: currentToken } }));
+    window.dispatchEvent(new CustomEvent("ecart:auth-changed", { detail: { user: currentUser, token: currentToken } }));
     showToast(`Welcome, ${currentUser.name}! Logged in successfully`, "bi-check-circle-fill");
 }
 
@@ -706,7 +706,7 @@ async function logoutUser() {
 
 // ================= CART SYSTEM (LOCAL + MYSQL SYNC) ================= //
 function initCart() {
-    const saved = localStorage.getItem("zepto_cart");
+    const saved = localStorage.getItem("ecart_cart");
     if (saved) {
         try {
             currentCart = JSON.parse(saved);
@@ -718,7 +718,7 @@ function initCart() {
 }
 
 function saveCart() {
-    localStorage.setItem("zepto_cart", JSON.stringify(currentCart));
+    localStorage.setItem("ecart_cart", JSON.stringify(currentCart));
     updateCartUI();
 }
 

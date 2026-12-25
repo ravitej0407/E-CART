@@ -21,7 +21,7 @@ class Settings:
     DB_PORT: int = int(os.getenv("DB_PORT", "3306"))
     DB_USER: str = os.getenv("DB_USER", "root")
     DB_PASSWORD: str = os.getenv("DB_PASSWORD", "")
-    DB_NAME: str = os.getenv("DB_NAME", "zepto_clone")
+    DB_NAME: str = os.getenv("DB_NAME", "ecart_db")
 
     FREE_DELIVERY_THRESHOLD: float = float(os.getenv("FREE_DELIVERY_THRESHOLD", "199"))
     DELIVERY_FEE: float = float(os.getenv("DELIVERY_FEE", "25"))

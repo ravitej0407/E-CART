@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/orders", tags=["Orders"])
 def _generate_order_number() -> str:
     stamp = datetime.utcnow().strftime("%Y%m%d%H%M")
     suffix = secrets.token_hex(2).upper()
-    return f"ZEP-{stamp}-{suffix}"
+    return f"ECART-{stamp}-{suffix}"
 
 
 @router.post("/checkout")

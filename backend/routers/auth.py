@@ -80,7 +80,7 @@ def verify_otp(payload: OTPVerifyRequest) -> dict:
     clean_name = (payload.name or "").strip()
 
     if not user:
-        final_name = clean_name or "Zepto Shopper"
+        final_name = clean_name or "eCart Shopper"
         user_id = execute(
             "INSERT INTO users (phone, full_name) VALUES (%s, %s)",
             (payload.phone, final_name),

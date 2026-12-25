@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="eCart Mobile App">
+  <defs>
+    <linearGradient id="bgGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+    <linearGradient id="phoneScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft Circular Backdrop -->
+  <circle cx="130" cy="130" r="108" fill="url(#bgGlow)"/>
+  <circle cx="130" cy="130" r="92" fill="none" stroke="#60a5fa" stroke-width="2" stroke-dasharray="6 6" opacity="0.7"/>
+  <!-- Floating Grocery Accents -->
+  <g transform="translate(36, 78)">
+    <rect width="38" height="38" rx="12" fill="#ffffff" opacity="0.95"/>
+    <circle cx="19" cy="21" r="9" fill="#10b981"/>
+    <path d="M19 12c0-3 3-5 6-4-1 3-3 5-6 4z" fill="#059669"/>
+  </g>
+  <g transform="translate(188, 128)">
+    <rect width="40" height="40" rx="12" fill="#ffffff" opacity="0.95"/>
+    <rect x="11" y="13" width="18" height="16" rx="4" fill="#f59e0b"/>
+    <path d="M15 13v-2a5 5 0 0 1 10 0v2" fill="none" stroke="#d97706" stroke-width="2.2"/>
+  </g>
+  <g transform="translate(182, 54)">
+    <circle cx="16" cy="16" r="16" fill="#2563eb"/>
+    <path d="M18 7l-6 10h5l-2 8 7-11h-5z" fill="#fef08a"/>
+  </g>
+  <!-- Smartphone Body -->
+  <rect x="78" y="34" width="104" height="192" rx="22" fill="#0f172a"/>
+  <rect x="85" y="42" width="90" height="176" rx="16" fill="url(#phoneScreen)"/>
+  <!-- Speaker Notch -->
+  <rect x="114" y="49" width="32" height="5" rx="2.5" fill="#0f172a" opacity="0.45"/>
+  <!-- App Emblem -->
+  <g transform="translate(103, 94)">
+    <rect width="54" height="54" rx="16" fill="rgba(255,255,255,0.2)"/>
+    <path d="M12 18h4l3 14.5a2 2 0 0 0 2 1.6h13a2 2 0 0 0 1.9-1.5L38 22H18"
+          fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="22" cy="40.5" r="2.7" fill="#ffffff"/>
+    <circle cx="34" cy="40.5" r="2.7" fill="#ffffff"/>
+  </g>
+  <!-- App Label -->
+  <text x="130" y="176" text-anchor="middle" font-family="Poppins, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff" letter-spacing="-0.4">eCart</text>
+  <text x="130" y="194" text-anchor="middle" font-family="Poppins, Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#d1fae5">10 MIN DELIVERY</text>
+</svg>

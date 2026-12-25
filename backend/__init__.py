@@ -1,1 +1,1 @@
-"""Zepto Clone FastAPI backend package."""
+"""eCart FastAPI backend package."""

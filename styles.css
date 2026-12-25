@@ -14,12 +14,12 @@
     --text-primary: #111827;
     --text-secondary: #4b5563;
     --text-muted: #6b7280;
-    --brand-purple: #7c3aed;
-    --brand-purple-hover: #6d28d9;
-    --brand-purple-light: #f3e8ff;
-    --accent-pink: #ff2d55;
-    --accent-pink-hover: #e02449;
-    --accent-pink-light: #ffe4e9;
+    --brand-purple: #2563eb;
+    --brand-purple-hover: #1d4ed8;
+    --brand-purple-light: #dbeafe;
+    --accent-pink: #059669;
+    --accent-pink-hover: #047857;
+    --accent-pink-light: #d1fae5;
     --accent-green: #10b981;
     --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
@@ -43,12 +43,12 @@ html.dark-mode {
     --text-primary: #f3f4f6;
     --text-secondary: #9ca3af;
     --text-muted: #6b7280;
-    --brand-purple: #8b5cf6;
-    --brand-purple-hover: #a78bfa;
-    --brand-purple-light: rgba(139, 92, 246, 0.15);
-    --accent-pink: #ff3b65;
-    --accent-pink-hover: #ff5277;
-    --accent-pink-light: rgba(255, 45, 85, 0.15);
+    --brand-purple: #3b82f6;
+    --brand-purple-hover: #60a5fa;
+    --brand-purple-light: rgba(59, 130, 246, 0.15);
+    --accent-pink: #10b981;
+    --accent-pink-hover: #34d399;
+    --accent-pink-light: rgba(16, 185, 129, 0.15);
     --accent-green: #10b981;
     --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
@@ -383,13 +383,13 @@ body {
     font-weight: 700;
     cursor: pointer;
     transition: all var(--transition-fast);
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
 .cart-btn:hover {
     background: var(--brand-purple-hover);
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
 }
 
 .cart-btn i {
@@ -480,7 +480,7 @@ nav {
     margin: 24px auto 10px;
     padding: 24px 32px;
     border-radius: 20px;
-    background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(236, 72, 153, 0.12));
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(236, 72, 153, 0.12));
     border: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
@@ -636,8 +636,8 @@ nav {
 .card button {
     float: right;
     background: #fff;
-    color: #ff2d55;
-    border: 2px solid #ff2d55;
+    color: #059669;
+    border: 2px solid #059669;
     border-radius: 12px;
     padding: 8px 12px;
     font-size: 18px;
@@ -651,7 +651,7 @@ nav {
 }
 
 .card button:hover {
-    background: #ff2d55;
+    background: #059669;
     color: #fff;
 }
 
@@ -679,13 +679,13 @@ nav {
 
 .dark-mode .card button {
     background: #1e1e2d;
-    color: #ff3b65;
-    border: 2px solid #ff3b65;
+    color: #10b981;
+    border: 2px solid #10b981;
     box-shadow: 0 4px 0 #b31338;
 }
 
 .dark-mode .card button:hover {
-    background: #ff3b65;
+    background: #10b981;
     color: #fff;
 }
 
@@ -865,13 +865,13 @@ nav {
     height: 52px;
     border: none;
     border-radius: 12px;
-    background: #ff2d55;
+    background: #059669;
     color: #fff;
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
     transition: all var(--transition-fast);
-    box-shadow: 0 4px 14px rgba(255, 45, 85, 0.4);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -879,7 +879,7 @@ nav {
 }
 
 .continue:hover {
-    background: #e02449;
+    background: #047857;
     transform: translateY(-2px);
 }
 
@@ -1162,7 +1162,7 @@ nav {
     cursor: pointer;
     margin-top: 10px;
     transition: background var(--transition-fast);
-    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
 }
 
 .save-address-btn:hover {
@@ -1366,7 +1366,7 @@ nav {
     cursor: pointer;
     margin-top: 14px;
     transition: all var(--transition-fast);
-    box-shadow: 0 4px 14px rgba(255, 45, 85, 0.35);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
 }
 
 .checkout-btn:hover {
@@ -1643,12 +1643,12 @@ nav {
 }
 
 .conn-badge.offline {
-    color: #e11d48;
-    border-color: rgba(255, 45, 85, 0.35);
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.35);
 }
 
 .conn-badge.offline .conn-dot {
-    background: #ff2d55;
+    background: #ef4444;
 }
 
 .dash-btn {
@@ -1684,13 +1684,13 @@ nav {
 }
 
 .dash-btn.danger {
-    color: var(--accent-pink);
-    border-color: rgba(255, 45, 85, 0.35);
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.35);
 }
 
 .dash-btn.danger:hover {
-    background: var(--accent-pink-light);
-    color: var(--accent-pink);
+    background: rgba(220, 38, 38, 0.12);
+    color: #dc2626;
 }
 
 .kpi-grid {
@@ -1858,8 +1858,8 @@ nav {
 }
 
 .status-cancelled {
-    background: var(--accent-pink-light);
-    color: var(--accent-pink);
+    background: rgba(220, 38, 38, 0.14);
+    color: #dc2626;
 }
 
 .order-meta {
@@ -2297,9 +2297,9 @@ nav {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    color: var(--accent-pink);
-    background: var(--accent-pink-light);
-    border: 1px solid rgba(255, 45, 85, 0.35);
+    color: #dc2626;
+    background: rgba(220, 38, 38, 0.12);
+    border: 1px solid rgba(220, 38, 38, 0.35);
     border-radius: 8px;
     padding: 6px 12px;
     font-size: 12.5px;
@@ -2308,8 +2308,8 @@ nav {
 }
 
 .otp-box.otp-error {
-    border-color: var(--accent-pink) !important;
-    background: var(--accent-pink-light) !important;
+    border-color: #dc2626 !important;
+    background: rgba(220, 38, 38, 0.1) !important;
     animation: otpShake 0.28s ease-in-out;
 }
 

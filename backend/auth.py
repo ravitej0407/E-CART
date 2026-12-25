@@ -64,7 +64,7 @@ def require_current_user(authorization: str | None = Header(default=None)) -> di
 
 
 def calculate_bill(subtotal: float) -> dict[str, float]:
-    """Server-side pricing rules matching the Zepto storefront."""
+    """Server-side pricing rules matching the eCart storefront."""
     clean_sub = round(max(subtotal, 0.0), 2)
     if clean_sub == 0:
         return {"subtotal": 0.0, "delivery_fee": 0.0, "handling_fee": 0.0, "grand_total": 0.0}

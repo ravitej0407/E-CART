@@ -1,5 +1,5 @@
 -- =============================================================================
--- Zepto Clone - MySQL Database Schema
+-- eCart - MySQL Database Schema
 -- Compatible with MySQL 8.0+ and MySQL 9.x
 -- Usage:
 --   SOURCE database/schema.sql;
@@ -7,11 +7,11 @@
 --   SOURCE database/analytics.sql;
 -- =============================================================================
 
-CREATE DATABASE IF NOT EXISTS zepto_clone
+CREATE DATABASE IF NOT EXISTS ecart_db
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE zepto_clone;
+USE ecart_db;
 
 -- -----------------------------------------------------------------------------
 -- 1. Catalog: Categories, Sections, Products, and Page Mappings
@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS service_areas (
 CREATE TABLE IF NOT EXISTS users (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     phone      VARCHAR(15)  NOT NULL UNIQUE,
-    full_name  VARCHAR(120) NOT NULL DEFAULT 'Zepto Shopper',
+    full_name  VARCHAR(120) NOT NULL DEFAULT 'eCart Shopper',
     email      VARCHAR(160) NULL,
     created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

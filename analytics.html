@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZEPTO - SQL Analytics Dashboard</title>
+    <title>eCart - SQL Analytics Dashboard</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script>
-        if (localStorage.getItem("zepto_theme") === "dark") {
+        if (localStorage.getItem("ecart_theme") === "dark") {
             document.documentElement.classList.add("dark-mode");
         }
     </script>
@@ -21,7 +21,7 @@
 <div id="loginModal" class="login-modal">
     <div class="popup">
         <div class="left">
-            <img src="i/image.png" class="logo" alt="Zepto">
+            <img src="i/ecart-logo.svg" class="logo" alt="eCart">
             <h1>Everyday Low Prices<br>in 10 minutes</h1>
             <p class="subtitle">Quick commerce at lightning speed</p>
 
@@ -62,9 +62,9 @@
 
         <div class="right">
             <i class="bi bi-x-lg close" onclick="closeLogin()"></i>
-            <img src="i/2.png" class="mobile" alt="Zepto App">
+            <img src="i/ecart-app.svg" class="mobile" alt="eCart App">
             <h2>Order faster & easier<br>every time</h2>
-            <p>Scan to download the Zepto App</p>
+            <p>Scan to download the eCart App</p>
             <div class="store-badges">
                 <img src="i/1.png" class="store" alt="App Store & Play Store">
             </div>
@@ -150,7 +150,7 @@
 <div class="header">
     <div class="header-left">
         <a href="index.html">
-            <img src="i/image.png" alt="ZEPTO Logo" class="logo">
+            <img src="i/ecart-logo.svg" alt="eCart Logo" class="logo">
         </a>
         <div class="delivery-box" onclick="openLocationModal()" title="Click to change delivery address">
             <div class="flash-icon"><i class="bi bi-lightning-charge-fill"></i></div>
@@ -387,7 +387,7 @@
 <footer class="footer">
     <div class="footer-content">
         <div class="footer-col">
-            <img src="i/image.png" alt="Zepto" class="logo" style="margin-bottom: 12px;">
+            <img src="i/ecart-logo.svg" alt="eCart" class="logo" style="margin-bottom: 12px;">
             <p style="font-size: 13px; max-width: 280px;">Real-time grocery commerce analytics powered by MySQL views and FastAPI.</p>
         </div>
         <div class="footer-col">
@@ -419,7 +419,7 @@
         </div>
     </div>
     <div class="footer-bottom">
-        <span>Zepto Clone • MySQL + FastAPI Analytics</span>
+        <span>eCart • MySQL + FastAPI Analytics</span>
         <span>Built for learning & demonstration</span>
     </div>
 </footer>

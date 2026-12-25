@@ -1,10 +1,10 @@
-# 🛒 Zepto Frontend Clone
+# 🛒 eCart Online Store
 
-A responsive frontend clone of the Zepto grocery delivery website built using **HTML, CSS, and JavaScript**. The project recreates the modern shopping experience with a clean UI, sticky navigation, product cards, and a login popup inspired by the original Zepto design.
+A responsive quick-commerce grocery delivery web application built with **HTML, CSS, JavaScript, FastAPI, and MySQL**. Features a clean modern UI, sticky navigation, category pages, product cards, OTP login notifications, order history, and a live SQL analytics dashboard.
 
 ## 🚀 Features
 
-- 🏠 Modern Zepto-inspired homepage and 8 category pages
+- 🏠 Modern eCart homepage and 8 category pages
 - 🔍 Search bar with live filtering
 - 📍 Delivery location & saved address management backed by MySQL
 - 📂 Sticky navigation bar & dark/light mode toggle
@@ -24,7 +24,7 @@ A responsive frontend clone of the Zepto grocery delivery website built using **
 ## 📂 Project Structure
 
 ```
-zepto-clone/
+ecart/
 │
 ├── index.html                  # Homepage (All Essentials)
 ├── cafe.html, home.html, toys.html, fresh.html,
@@ -72,13 +72,13 @@ Add a screenshot here.
 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/zepto-clone.git
+git clone https://github.com/your-username/ecart.git
 ```
 
 2. Open the project folder
 
 ```bash
-cd zepto-clone
+cd ecart
 ```
 
 3. Open `index.html` in your browser.
@@ -128,7 +128,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=your_mysql_password_here
-DB_NAME=zepto_clone
+DB_NAME=ecart_db
 
 FREE_DELIVERY_THRESHOLD=199
 DELIVERY_FEE=25
@@ -190,7 +190,7 @@ Leave this terminal running while testing in your browser.
 Connect via **MySQL Workbench** (`127.0.0.1:3306`) or via PowerShell:
 
 ```powershell
-& "C:\Program Files\MySQL\MySQL Server 9.6\bin\mysql.exe" -u root -p zepto_clone
+& "C:\Program Files\MySQL\MySQL Server 9.6\bin\mysql.exe" -u root -p ecart_db
 ```
 
 Then run these verification & analytics queries:
@@ -258,4 +258,4 @@ If you like this project, consider giving it a ⭐ on GitHub.
 
 ---
 
-**Disclaimer:** This project is created for educational and learning purposes only. It is not affiliated with or endorsed by Zepto.
+**Disclaimer:** This project is created for educational and learning purposes only. All branding and assets belong to the eCart demo project.

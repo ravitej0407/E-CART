@@ -1,4 +1,4 @@
-"""Pydantic request and response models for the Zepto Clone API."""
+"""Pydantic request and response models for the eCart API."""
 
 from __future__ import annotations
 

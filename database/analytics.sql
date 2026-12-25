@@ -1,9 +1,9 @@
 -- =============================================================================
--- Zepto Clone - MySQL Analytics Views & Reference Queries
+-- eCart - MySQL Analytics Views & Reference Queries
 -- Run after schema.sql and seed.sql
 -- =============================================================================
 
-USE zepto_clone;
+USE ecart_db;
 
 -- 1. High-level KPI Summary
 CREATE OR REPLACE VIEW v_analytics_summary AS

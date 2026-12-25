@@ -1,4 +1,4 @@
-"""FastAPI entry point serving both the REST API and the static Zepto frontend."""
+"""FastAPI entry point serving both the REST API and the static eCart frontend."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from backend.db import check_health
 from backend.routers import addresses, analytics, auth, cart, catalog, orders
 
 app = FastAPI(
-    title="Zepto Clone API",
-    description="FastAPI + raw MySQL backend powering the Zepto Clone storefront and analytics.",
+    title="eCart API",
+    description="FastAPI + raw MySQL backend powering the eCart storefront and analytics.",
     version="1.0.0",
 )
 
