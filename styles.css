@@ -636,8 +636,8 @@ nav {
 .card button {
     float: right;
     background: #fff;
-    color: #059669;
-    border: 2px solid #059669;
+    color: #ff2d55;
+    border: 2px solid #ff2d55;
     border-radius: 12px;
     padding: 8px 12px;
     font-size: 18px;
@@ -651,7 +651,7 @@ nav {
 }
 
 .card button:hover {
-    background: #059669;
+    background: #ff2d55;
     color: #fff;
 }
 
@@ -679,13 +679,13 @@ nav {
 
 .dark-mode .card button {
     background: #1e1e2d;
-    color: #10b981;
-    border: 2px solid #10b981;
+    color: #ff3b65;
+    border: 2px solid #ff3b65;
     box-shadow: 0 4px 0 #b31338;
 }
 
 .dark-mode .card button:hover {
-    background: #10b981;
+    background: #ff3b65;
     color: #fff;
 }
 
